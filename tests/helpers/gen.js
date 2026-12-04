@@ -24,7 +24,7 @@
  *   near     a planted request with one level raised by one (often impossible)
  *   random   random skills and levels
  *
- *   generateData(rand)          -> {core, names, data}
+ *   generateData(rand, {pieces}) -> {core, names, data}
  *   generateRequest(rand, data) -> {request, flavor, guaranteed}
  *
  * Design: DOCS/IMPLEMENTATION.md M2c (random dataset generator).
@@ -42,8 +42,12 @@ const randomSlots = (rand, n) => Array.from({ length: n }, () => 1 + int(rand, 3
 /** @param {() => number} rand @param {number} chance */
 const chance = (rand, chance) => rand() < chance;
 
-/** @param {() => number} rand */
-export function generateData(rand) {
+/**
+ * @param {() => number} rand
+ * @param {{pieces?: [number, number]}} [options]  pieces per part before copies (default 2-3)
+ */
+export function generateData(rand, options = {}) {
+  const [minPieces, maxPieces] = options.pieces ?? [2, 3];
   const armorSkills = Array.from({ length: 5 }, (_, i) => ({ id: `a${i}`, gameId: i, kind: "armor", max: 1 + int(rand, 4) }));
   const weaponSkills = Array.from({ length: 3 }, (_, i) => ({ id: `w${i}`, gameId: 10 + i, kind: "weapon", max: 1 + int(rand, 3) }));
   const setSkills = Array.from({ length: 2 }, (_, i) => {
@@ -58,7 +62,7 @@ export function generateData(rand) {
   /** @type {any[]} */
   const armor = [];
   for (const part of PARTS) {
-    const count = 2 + int(rand, 2);
+    const count = minPieces + int(rand, maxPieces - minPieces + 1);
     /** @type {any[]} */
     const pieces = [];
     for (let i = 0; i < count; i += 1) {
