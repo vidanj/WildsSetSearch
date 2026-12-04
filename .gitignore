@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Private project docs and Claude rules (kept out of the public repo, as in ZZZ)
+CLAUDE.md
+.claude/
+DOCS/
