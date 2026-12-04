@@ -163,6 +163,40 @@
  */
 
 /**
+ * A talisman from the user's list (My Talismans): an appraised talisman with an id.
+ * @typedef {UserTalisman & {id: string}} OwnedTalisman
+ */
+
+/**
+ * What the user asks the solver for.
+ *
+ * Talisman candidates by mode: "none" -> no talisman; "craftable" -> the
+ * data's charms; "mine" -> talismans.owned; "both" -> both lists. If the
+ * chosen list is empty, the search runs with no talisman.
+ * Decorations by mode: "all" -> unlimited; "mine" -> decorations.owned
+ * counts; "none" -> no decorations.
+ * Every armor part gets a piece (no empty parts). Filters apply first:
+ * rarity range, then `exclude`; a part listed in `include` may only use
+ * those pieces.
+ *
+ * @typedef {object} SearchRequest
+ * @property {Record<string, number>} skills  wanted level per skill id (any kind)
+ * @property {WeaponInput} weapon
+ * @property {{mode: 'none'|'craftable'|'mine'|'both', owned: OwnedTalisman[]}} talismans
+ * @property {{mode: 'all'|'mine'|'none', owned: Record<string, number>}} decorations
+ * @property {{minRarity: number, maxRarity: number, include: Partial<Record<Part, string[]>>, exclude: string[]}} filters
+ * @property {{gogmaCountsAsPiece: boolean}} options
+ */
+
+/**
+ * The identity of a search result: "<talisman>|<head>|<chest>|<arms>|<waist>|<legs>".
+ * The talisman part is "charm:<charm id>", "mine:<owned talisman id>" or "-"
+ * for none. Decorations are not part of the identity: they are the evidence
+ * that the armor combination works.
+ * @typedef {string} BuildKey
+ */
+
+/**
  * Where decorations go: the weapon, the talisman's armor or weapon slots, or
  * an armor part.
  * @typedef {'weapon'|'talismanArmor'|'talismanWeapon'|Part} SlotSource

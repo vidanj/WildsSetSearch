@@ -32,3 +32,16 @@ export const int = (rand, n) => Math.floor(rand() * n);
 
 /** @template T @param {() => number} rand @param {readonly T[]} list @returns {T} */
 export const pick = (rand, list) => list[int(rand, list.length)];
+
+/**
+ * A shuffled copy (Fisher-Yates), independent of the engine's sort algorithm.
+ * @template T @param {() => number} rand @param {readonly T[]} list @returns {T[]}
+ */
+export function shuffle(rand, list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = int(rand, i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
