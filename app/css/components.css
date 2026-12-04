@@ -711,3 +711,61 @@
   padding: 0.25rem 0;
   border-bottom: 1px solid var(--seam);
 }
+
+/* My gear (M3d): talisman rows, decoration counts, form errors */
+
+.gear-list,
+.deco-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--seam);
+  list-style: none;
+}
+
+.gear-row,
+.deco-row {
+  display: grid;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--seam);
+}
+
+.gear-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.deco-row {
+  grid-template-columns: auto minmax(0, 1fr) 5rem;
+}
+
+.gear-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.gear-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.input--count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.errors {
+  margin: 0;
+  padding: 0.5rem 0.875rem 0.5rem 1.75rem;
+  border-left: 3px solid var(--danger-ink);
+  color: var(--danger-ink);
+}
+
+.errors:empty {
+  display: none;
+}

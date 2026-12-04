@@ -24,6 +24,7 @@
 
 import { plural } from "../../i18n/i18n.js";
 import { sortValue } from "../../core/sort.js";
+import { describeTalisman } from "../describe.js";
 import { h } from "../dom.js";
 import { slotGlyphs } from "./controls.js";
 
@@ -46,7 +47,7 @@ export function renderResultRow(ctx, result, { sortKey, requested, expanded, onT
     ? t("result.noTalisman")
     : "charm" in talisman
       ? names.charms[talisman.charm] ?? talisman.charm
-      : t("result.myTalisman", { id: result.key.split("|")[0].replace(/^mine:/, "") });
+      : t("result.myTalisman", { summary: describeTalisman(talisman.user, ctx) });
 
   const pieces = h(
     "ul",

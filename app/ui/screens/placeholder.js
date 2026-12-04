@@ -3,10 +3,9 @@
 /**
  * placeholder.js: the stand-in for screens not built yet.
  *
- * UI edge. Search, Results, My gear and Saved arrive in M3b-M3e. Until then
- * each shows its title and one plain sentence saying what it will do, so
- * the shell, navigation and layouts can be checked now. Each real screen
- * replaces its use of this module.
+ * UI edge. Only Saved still uses it, until M3e builds that screen: it shows
+ * the title and one plain sentence saying what the screen will do, so the
+ * shell and navigation stay complete. The real screen replaces this module.
  *
  * Entry point: renderPlaceholder(ctx, route) -> HTMLElement (a pane)
  *
@@ -17,7 +16,7 @@ import { h } from "../dom.js";
 
 /**
  * @param {import('../shell.js').ScreenContext} ctx
- * @param {'search' | 'results' | 'gear' | 'saved'} route
+ * @param {'saved'} route
  */
 export function renderPlaceholder(ctx, route) {
   return h(

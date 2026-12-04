@@ -9,8 +9,9 @@
  *   2. pick the language (saved choice, or the device's) and load its strings;
  *   3. load and validate the game data (ui/data-loader.js); on failure show
  *      the error screen instead of the app;
- *   4. restore the saved search form (checked against the current data),
- *      start the solver client, build the shell and start the router;
+ *   4. restore the saved search form and My gear (both checked against the
+ *      current data, once per page load), start the solver client, build
+ *      the shell and start the router;
  *   5. start the service worker update flow (once per page load).
  * Changing the language in Settings runs steps 2-4 again in place (the
  * names of skills and armor change with it); changing the theme only
@@ -21,6 +22,7 @@
  */
 
 import { DEFAULT_FORM, formToStore, normalizeForm } from "../core/request-form.js";
+import { EMPTY_GEAR, gearToStore, readGear } from "../core/userdata.js";
 import { SUPPORTED_LOCALES, createT, pickLocale } from "../i18n/i18n.js";
 import { loadGameData } from "./data-loader.js";
 import { getServiceWorkerVersion, initPwa } from "./pwa.js";
@@ -45,19 +47,23 @@ let cacheVersion = null;
 let solver = null;
 
 /**
- * What the screens share for the whole page visit: the search form and the
- * current search. It outlives a language switch (which rebuilds the screens).
+ * What the screens share for the whole page visit: the search form, the
+ * current search and My gear (with how many saved gear items the current
+ * data could not read). It outlives a language switch (which rebuilds the
+ * screens).
  */
 const session = createStore({
   form: /** @type {import('../core/request-form.js').SearchForm} */ (structuredClone(DEFAULT_FORM)),
   search: /** @type {import('./search-status.js').SearchState} */ ({ status: "idle", results: [], elapsedMs: 0 }),
   more: /** @type {{status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}} */ (IDLE_MORE),
   view: { sort: "defense-max" },
+  gear: /** @type {import('./shell.js').Gear} */ (EMPTY_GEAR),
+  gearSkipped: 0,
 });
-let formLoaded = false;
+let restored = false;
 
-/** What My gear holds (M3d fills it in; until then nothing is owned). */
-const gear = () => ({ talismans: [], decorations: {} });
+/** What My gear holds now. */
+const gear = () => session.get().gear;
 
 /** @param {Settings['theme']} theme */
 function applyTheme(theme) {
@@ -109,9 +115,10 @@ async function boot(override = null) {
     return;
   }
 
-  if (!formLoaded) {
-    session.update({ form: normalizeForm(storage.get("search-form"), loaded.data).form });
-    formLoaded = true;
+  if (!restored) {
+    const storedGear = readGear(storage.get("gear"), loaded.data);
+    session.update({ form: normalizeForm(storage.get("search-form"), loaded.data).form, gear: storedGear.gear, gearSkipped: storedGear.skipped });
+    restored = true;
   }
   solver?.dispose();
   solver = createSolverClient({ data: loaded.data, coreDoc: loaded.coreDoc, namesDoc: loaded.namesDoc });
@@ -149,6 +156,12 @@ async function boot(override = null) {
       runSearch: () => runner.run(),
       cancelSearch: () => runner.cancel(),
       findMoreSkills: () => runner.moreSkills(),
+      setGear(next) {
+        const ok = storage.set("gear", gearToStore(next));
+        // Once saved, items the data could not read are gone from storage too.
+        session.update(ok ? { gear: next, gearSkipped: 0 } : { gear: next });
+        return ok;
+      },
     },
   };
 

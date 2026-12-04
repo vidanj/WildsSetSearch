@@ -9,7 +9,86 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { DEFAULT_SETTINGS, readSettings, settingsToStore, USERDATA_SCHEMA } from "../app/core/userdata.js";
+import {
+  BACKUP_FORMAT,
+  DEFAULT_SETTINGS,
+  gearToStore,
+  makeBackup,
+  MAX_OWNED,
+  nextTalismanId,
+  readBackup,
+  readGear,
+  readSettings,
+  settingsToStore,
+  USERDATA_SCHEMA,
+} from "../app/core/userdata.js";
+import { tinyData } from "./helpers/tiny-data.js";
+
+const data = tinyData();
+const GOOD = { id: "t1", skills: [["attack", 2], ["edge", 1]], armorSlots: [1, 2], weaponSlots: [3] };
+
+describe("readGear", () => {
+  test("nothing saved is empty gear", () => {
+    assert.deepEqual(readGear(null, data), { gear: { talismans: [], decorations: {} }, skipped: 0 });
+  });
+
+  test("keeps valid talismans (slots sorted largest first) and decorations", () => {
+    const { gear, skipped } = readGear({ talismans: [GOOD], decorations: { "attack-jewel": 3, "edge-jewel": 0 } }, data);
+    assert.equal(skipped, 0);
+    assert.deepEqual(gear.talismans, [{ id: "t1", skills: [["attack", 2], ["edge", 1]], armorSlots: [2, 1], weaponSlots: [3] }]);
+    assert.deepEqual(gear.decorations, { "attack-jewel": 3 }, "zero counts are not stored");
+  });
+
+  test("skips what the data or the limits reject, clamps counts, renumbers repeated ids", () => {
+    const { gear, skipped } = readGear(
+      {
+        talismans: [
+          GOOD,
+          { ...GOOD },
+          { id: "t9", skills: [["nope", 1]], armorSlots: [], weaponSlots: [] },
+          { id: "t8", skills: [["big-set", 1]], armorSlots: [], weaponSlots: [] },
+          { id: "t7", skills: [], armorSlots: [], weaponSlots: [] },
+          { id: "t6", skills: [["attack", 1]], armorSlots: [1, 1, 1, 1], weaponSlots: [] },
+          "junk",
+        ],
+        decorations: { "attack-jewel": 500, "guard-jewel": -3, ghost: 2, "edge-jewel": 2.7 },
+      },
+      data,
+    );
+    assert.deepEqual(gear.talismans.map((t) => t.id), ["t1", "t2"], "the copy of t1 gets a new id");
+    assert.equal(skipped, 6, "unknown skill, set skill, empty, too many slots, junk, unknown decoration");
+    assert.deepEqual(gear.decorations, { "attack-jewel": MAX_OWNED, "edge-jewel": 2 });
+  });
+
+  test("round-trips through storage", () => {
+    const { gear } = readGear({ talismans: [GOOD], decorations: { "attack-jewel": 1 } }, data);
+    assert.deepEqual(readGear(gearToStore(gear), data).gear, gear);
+  });
+
+  test("next talisman id", () => {
+    assert.equal(nextTalismanId([]), "t1");
+    assert.equal(nextTalismanId([{ id: "t2" }, { id: "t10" }, { id: "x" }]), "t11");
+  });
+});
+
+describe("backups", () => {
+  const { gear } = readGear({ talismans: [GOOD], decorations: { "attack-jewel": 2 } }, data);
+  const backup = makeBackup({ gear, appVersion: "0.1.0", gameVersion: "1.041", exportedAt: "2026-12-04" });
+
+  test("export then import gives the same gear", () => {
+    assert.equal(backup.format, BACKUP_FORMAT);
+    const read = readBackup(JSON.stringify(backup), data);
+    assert.ok(read.ok);
+    assert.deepEqual(read.gear, gear);
+    assert.equal(read.skipped, 0);
+  });
+
+  test("refuses files that are not backups, or are from a newer app", () => {
+    assert.deepEqual(readBackup("not json", data), { ok: false, code: "backup-not-json" });
+    assert.deepEqual(readBackup(JSON.stringify({ talismans: [] }), data), { ok: false, code: "backup-wrong-format" });
+    assert.deepEqual(readBackup(JSON.stringify({ ...backup, version: 99 }), data), { ok: false, code: "backup-newer" });
+  });
+});
 
 describe("readSettings", () => {
   test("nothing saved gives the defaults", () => {

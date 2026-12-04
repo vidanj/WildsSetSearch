@@ -10,16 +10,24 @@
  * malformed falls back to defaults with a warning, so bad saved data can
  * never stop the app from starting.
  *
- * Today it covers settings: language ("auto" follows the device) and theme
- * ("auto" follows the device). Talismans, owned decorations and saved
- * searches join in M3d-M3e, with the export/import format.
+ * It covers:
+ *   - settings: language ("auto" follows the device) and theme;
+ *   - My gear: owned talismans (checked against the talisman limits,
+ *     core/user-gear.js) and owned decoration counts;
+ *   - backup files for export/import: {"format": "wss-backup", "version": 1,
+ *     "app", "gameVersion", "exportedAt", "gear"}. A file from a newer app
+ *     version is refused rather than half-read.
+ * Saved searches join in M3e.
  *
  * Entry points:
- *   readSettings(stored) -> {settings, issues, writable}
- *   DEFAULT_SETTINGS, USERDATA_SCHEMA
+ *   readSettings(stored) -> {settings, issues, writable};  settingsToStore(settings)
+ *   readGear(stored, data) -> {gear, skipped};  gearToStore(gear);  nextTalismanId(talismans)
+ *   makeBackup({gear, appVersion, gameVersion, exportedAt});  readBackup(text, data)
  *
- * Design: DOCS/PLAN.md §4 (Storage), DOCS/IMPLEMENTATION.md M3a.
+ * Design: DOCS/PLAN.md §4 (Storage, My gear), DOCS/IMPLEMENTATION.md M3a, M3d.
  */
+
+import { validateTalisman } from "./user-gear.js";
 
 /** @typedef {import('./types.js').Issue} Issue */
 
@@ -102,4 +110,125 @@ function pickValid(value, issues) {
  */
 export function settingsToStore(settings) {
   return { schema: USERDATA_SCHEMA, locale: settings.locale, theme: settings.theme };
+}
+
+// -- My gear: owned talismans and decorations ------------------------------
+
+/**
+ * @typedef {object} Gear
+ * @property {import('./types.js').OwnedTalisman[]} talismans
+ * @property {Record<string, number>} decorations  owned count per decoration id (only counts above 0)
+ */
+
+export const MAX_OWNED = 99;
+
+/** @type {Readonly<Gear>} */
+export const EMPTY_GEAR = Object.freeze({ talismans: [], decorations: {} });
+
+/**
+ * Checks saved or imported gear against the current data. Never throws:
+ * a talisman with an unknown skill or that breaks the talisman limits is
+ * skipped (counted in `skipped`), unknown decorations are skipped, counts
+ * are clamped to 0..MAX_OWNED, and repeated talisman ids are renumbered.
+ *
+ * @param {unknown} stored
+ * @param {import('./types.js').GameData} data
+ * @returns {{gear: Gear, skipped: number}}
+ */
+export function readGear(stored, data) {
+  /** @type {any} */
+  const input = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+  let skipped = 0;
+
+  /** @type {import('./types.js').OwnedTalisman[]} */
+  const talismans = [];
+  const ids = new Set();
+  for (const raw of Array.isArray(input.talismans) ? input.talismans : []) {
+    const candidate = {
+      skills: Array.isArray(raw?.skills) ? raw.skills.filter((/** @type {unknown} */ s) => Array.isArray(s) && s.length === 2) : null,
+      armorSlots: Array.isArray(raw?.armorSlots) ? [...raw.armorSlots].sort((a, b) => b - a) : null,
+      weaponSlots: Array.isArray(raw?.weaponSlots) ? [...raw.weaponSlots].sort((a, b) => b - a) : null,
+    };
+    if (!candidate.skills || !candidate.armorSlots || !candidate.weaponSlots || validateTalisman(/** @type {any} */ (candidate), data).length > 0) {
+      skipped += 1;
+      continue;
+    }
+    let id = typeof raw.id === "string" && raw.id && !ids.has(raw.id) ? raw.id : nextTalismanId(talismans);
+    while (ids.has(id)) id = nextTalismanId([...talismans, { id, skills: [], armorSlots: [], weaponSlots: [] }]);
+    ids.add(id);
+    talismans.push({ id, ...candidate });
+  }
+
+  /** @type {Record<string, number>} */
+  const decorations = {};
+  for (const [id, count] of Object.entries(input.decorations && typeof input.decorations === "object" ? input.decorations : {})) {
+    if (!data.byId.decorations.has(id)) {
+      skipped += 1;
+      continue;
+    }
+    const n = typeof count === "number" && Number.isFinite(count) ? Math.min(MAX_OWNED, Math.max(0, Math.floor(count))) : 0;
+    if (n > 0) decorations[id] = n;
+  }
+  return { gear: { talismans, decorations }, skipped };
+}
+
+/** @param {Gear} gear */
+export function gearToStore(gear) {
+  return { schema: USERDATA_SCHEMA, talismans: gear.talismans, decorations: gear.decorations };
+}
+
+/**
+ * A new talisman id: "t" followed by one more than the highest number in use.
+ * @param {readonly {id: string}[]} talismans
+ */
+export function nextTalismanId(talismans) {
+  let highest = 0;
+  for (const { id } of talismans) {
+    const match = /^t(\d+)$/.exec(id);
+    if (match) highest = Math.max(highest, Number(match[1]));
+  }
+  return `t${highest + 1}`;
+}
+
+// -- Backup files (export / import) -----------------------------------------
+
+export const BACKUP_FORMAT = "wss-backup";
+export const BACKUP_VERSION = 1;
+
+/** Codes readBackup can fail with (user-facing: err.<code>). */
+export const BACKUP_CODES = Object.freeze(["backup-not-json", "backup-wrong-format", "backup-newer"]);
+
+/**
+ * The backup document. `exportedAt` comes from the caller (core has no clock).
+ * @param {{gear: Gear, appVersion: string, gameVersion: string, exportedAt: string}} parts
+ */
+export function makeBackup({ gear, appVersion, gameVersion, exportedAt }) {
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    app: appVersion,
+    gameVersion,
+    exportedAt,
+    gear: { talismans: gear.talismans, decorations: gear.decorations },
+  };
+}
+
+/**
+ * Reads a backup file's text.
+ * @param {string} text
+ * @param {import('./types.js').GameData} data
+ * @returns {{ok: true, gear: Gear, skipped: number} | {ok: false, code: string}}
+ */
+export function readBackup(text, data) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, code: "backup-not-json" };
+  }
+  if (!parsed || typeof parsed !== "object" || parsed.format !== BACKUP_FORMAT || !Number.isInteger(parsed.version)) {
+    return { ok: false, code: "backup-wrong-format" };
+  }
+  if (parsed.version > BACKUP_VERSION) return { ok: false, code: "backup-newer" };
+  return { ok: true, ...readGear(parsed.gear, data) };
 }

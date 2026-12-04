@@ -10,6 +10,7 @@
  * Talisman rules, from data.limits.talisman. Those limits are not in the
  * game data source and are marked unverified (DOCS/PLAN.md § Unverified
  * mechanics), so they are deliberately permissive:
+ *   - at least one skill or slot (an empty talisman adds nothing);
  *   - at most maxSkills skills: armor or weapon skills (never set/group),
  *     each known, at level 1..max, none repeated;
  *   - at most maxArmorSlots armor slots and maxWeaponSlots weapon slots,
@@ -35,6 +36,7 @@
  */
 
 export const USER_GEAR_CODES = Object.freeze([
+  "empty-talisman",
   "unknown-skill",
   "kind-mismatch",
   "level-out-of-range",
@@ -96,6 +98,8 @@ export function validateTalisman(talisman, data) {
   /** @type {UserIssue[]} */
   const issues = [];
   const skills = talisman?.skills;
+  const nothing = [skills, talisman?.armorSlots, talisman?.weaponSlots].every((list) => Array.isArray(list) && list.length === 0);
+  if (nothing) issues.push({ level: "error", code: "empty-talisman", where: "talisman", params: {} });
   if (Array.isArray(skills) && skills.length > limits.maxSkills) {
     issues.push({ level: "error", code: "too-many-skills", where: "talisman", params: { max: limits.maxSkills } });
   }

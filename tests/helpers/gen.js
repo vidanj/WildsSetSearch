@@ -186,12 +186,16 @@ export function generateRequest(rand, data) {
 
   const owned = Array.from({ length: int(rand, 4) }, (_, i) => {
     const kinds = shuffle(rand, [...armorSkills, ...weaponSkills]).slice(0, int(rand, 3));
-    return {
+    const talisman = {
       id: `t${i}`,
       skills: /** @type {[string, number][]} */ (kinds.map((s) => [s.id, 1 + int(rand, s.max)])),
       armorSlots: randomSlots(rand, int(rand, 3)),
       weaponSlots: chance(rand, 0.3) ? randomSlots(rand, 1) : [],
     };
+    // A real owned talisman always has a skill or a slot (user-gear.js rejects empty
+    // ones); this draws nothing from `rand`, so other seeds are unchanged.
+    if (!talisman.skills.length && !talisman.armorSlots.length && !talisman.weaponSlots.length) talisman.armorSlots = [1];
+    return talisman;
   });
   const talismans = { mode: /** @type {const} */ (pick(rand, ["none", "craftable", "mine", "both"])), owned };
   const decorations = {
