@@ -7,7 +7,8 @@
  *   Talismans    listed by their skills and slots (describe.js), with Edit
  *                and Delete; "Add talisman" opens components/talisman-editor.js
  *   Decorations  an owned count per decoration (0-99), with a find box that
- *                matches either language, a kind filter (all, armor, weapon)
+ *                matches decoration or skill names in either language (so
+ *                "adaptability" finds Adapt Jewel), a kind filter (all, armor, weapon)
  *                and "Only ones I own"; a count is saved when it is committed
  *                (Enter or leaving the field)
  *   Backup       Export downloads a dated JSON file (core makeBackup);
@@ -96,7 +97,13 @@ export function renderGear(ctx) {
 
   // Decorations.
   const decoName = (/** @type {string} */ id) => names.decorations[id] ?? id;
-  const haystack = (/** @type {string} */ id) => [decoName(id), ...otherNames.map((n) => n.decorations?.[id] ?? "")].join(" ");
+  // What the find box looks in: the decoration's names and its skills' names, every language.
+  const searchText = new Map(
+    data.decorations.map((d) => [
+      d.id,
+      [decoName(d.id), ...otherNames.map((n) => n.decorations?.[d.id] ?? ""), ...d.skills.flatMap(([id]) => [names, ...otherNames].map((n) => n.skills?.[id]?.name ?? ""))].join(" "),
+    ]),
+  );
   const sortedDecos = [...data.decorations].sort((a, b) => a.size - b.size || compare(decoName(a.id), decoName(b.id)));
   let kind = "all";
   const find = /** @type {HTMLInputElement} */ (h("input", { type: "search", id: "deco-find", class: "input", autocomplete: "off", spellcheck: "false" }));
@@ -137,7 +144,7 @@ export function renderGear(ctx) {
   function renderDecorations() {
     const owned = gear().decorations;
     const shown = sortedDecos.filter(
-      (d) => (kind === "all" || d.kind === kind) && (!ownedOnly.checked || (owned[d.id] ?? 0) > 0) && matches(haystack(d.id), find.value),
+      (d) => (kind === "all" || d.kind === kind) && (!ownedOnly.checked || (owned[d.id] ?? 0) > 0) && matches(searchText.get(d.id) ?? "", find.value),
     );
     const empty = find.value.trim() ? t("gear.noDecoMatch", { query: find.value.trim() }) : t("gear.noDecoOwned");
     decoList.replaceChildren(...(shown.length ? shown.map(decoRow) : [h("li", { class: "meta" }, empty)]));

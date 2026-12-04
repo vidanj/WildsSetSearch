@@ -4,8 +4,9 @@
  * piece-rules.js: the "Choose pieces" dialog (include and exclude rules).
  *
  * UI edge. A native <dialog> (focus trap, Esc to close, inert page behind
- * it, all from the browser). One armor part at a time, a find box, and per
- * piece a rule:
+ * it, all from the browser). One armor part at a time, a find box that
+ * matches piece or skill names in either language (set and group skills
+ * included), and per piece a rule:
  *   Any         the default
  *   Only these  the part may only use pieces marked this way (filters.include)
  *   Never       left out of every result (filters.exclude)
@@ -36,7 +37,13 @@ export function openPieceRules(ctx) {
   const { t, data, names, otherNames, locale, session } = ctx;
   const compare = createCompare(locale);
   const pieceName = (/** @type {string} */ id) => names.armor[id] ?? id;
-  const haystack = (/** @type {string} */ id) => [pieceName(id), ...otherNames.map((n) => n.armor?.[id] ?? "")].join(" ");
+  // What the find box looks in: the piece's names and its skills' names, every language.
+  const searchText = new Map(
+    data.armor.map((p) => [
+      p.id,
+      [pieceName(p.id), ...otherNames.map((n) => n.armor?.[p.id] ?? ""), ...p.skills.flatMap(([id]) => [names, ...otherNames].map((n) => n.skills?.[id]?.name ?? ""))].join(" "),
+    ]),
+  );
   let part = /** @type {Part} */ (data.limits.parts[0]);
   const rulesText = (/** @type {number} */ n) => plural(t, locale, "pieces.rules", n);
 
@@ -72,7 +79,7 @@ export function openPieceRules(ctx) {
 
   function renderList() {
     const pieces = data.armorByPart[part]
-      .filter((p) => matches(haystack(p.id), find.value))
+      .filter((p) => matches(searchText.get(p.id) ?? "", find.value))
       .sort((a, b) => compare(pieceName(a.id), pieceName(b.id)));
     list.replaceChildren(
       ...(pieces.length
