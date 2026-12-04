@@ -1,0 +1,6 @@
+# Text files are stored and checked out with LF on every platform, so the
+# bytes on disk match what CI hashes and GitHub Pages serves (the service
+# worker's precache list carries per-file SHA-256 integrity values).
+* text=auto eol=lf
+
+*.png binary

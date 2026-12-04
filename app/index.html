@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  index.html: the app shell. Static markup only; every user-visible string is
+  rendered by ui/main.js through i18n. The <title> holds the product name only
+  until main.js sets the localized one.
+  Rules: no inline <script> or <style>, no style="" attributes (the CSP below
+  blocks them), and every URL relative so the app works under /WildsSetSearch/.
+  Design: DOCS/PLAN.md §4 (UI), §5 (PWA).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2430">
+  <title>Wilds Set Search</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/base.css">
+  <script type="module" src="./ui/main.js"></script>
+</head>
+<body>
+  <main id="app"></main>
+</body>
+</html>

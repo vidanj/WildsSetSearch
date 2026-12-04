@@ -1,0 +1,11 @@
+{
+  "app.title": "Wilds Set Search",
+  "app.tagline": "Offline armor set search for Monster Hunter Wilds.",
+  "hello.status": "The app is installed and works offline. The set search arrives in a later version.",
+  "about.version": "App {app} · cache {cache}",
+  "about.noCache": "none",
+  "status.online": "Online",
+  "status.offline": "Offline",
+  "update.available": "An update is available.",
+  "update.reload": "Reload"
+}

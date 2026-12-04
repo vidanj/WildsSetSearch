@@ -1,0 +1,11 @@
+{
+  "app.title": "Wilds Set Search",
+  "app.tagline": "Búsqueda de sets de armadura sin conexión para Monster Hunter Wilds.",
+  "hello.status": "La app está instalada y funciona sin conexión. La búsqueda de sets llegará en una versión posterior.",
+  "about.version": "App {app} · caché {cache}",
+  "about.noCache": "ninguna",
+  "status.online": "En línea",
+  "status.offline": "Sin conexión",
+  "update.available": "Hay una actualización disponible.",
+  "update.reload": "Recargar"
+}
