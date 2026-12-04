@@ -174,6 +174,11 @@ describe("app code", () => {
     assert.deepEqual(failures, []);
   });
 
+  test("evaluate.js imports nothing (it must stay an independent check)", () => {
+    const code = stripComments(read("app/core/evaluate.js"));
+    assert.doesNotMatch(code, /^\s*import\s|\bimport\s*\(/m, "evaluate.js must not import the solver or shared skill math");
+  });
+
   test("makes no requests to absolute URLs", () => {
     const forbidden = /https?:\/\/|\bXMLHttpRequest\b|\bWebSocket\b|\bEventSource\b|\bimportScripts\b|\bsendBeacon\b/;
     const failures = appScripts.flatMap((f) => {

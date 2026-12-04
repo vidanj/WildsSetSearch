@@ -7,5 +7,13 @@
   "status.online": "En línea",
   "status.offline": "Sin conexión",
   "update.available": "Hay una actualización disponible.",
-  "update.reload": "Recargar"
+  "update.reload": "Recargar",
+  "err.unknown-skill": "Habilidad desconocida: {skill}.",
+  "err.kind-mismatch": "{skill} no puede ir aquí.",
+  "err.level-out-of-range": "{skill} va del nivel 1 al {max}.",
+  "err.skill-repeated": "{skill} aparece dos veces.",
+  "err.too-many-skills": "Un talismán tiene como máximo {max} habilidades.",
+  "err.too-many-slots": "Aquí caben como máximo {max} ranuras.",
+  "err.bad-slots": "Las ranuras van del tamaño 1 al {max}.",
+  "err.data-invalid": "Los datos del juego no pasaron la verificación ({code}). Recarga la app; si sigue pasando, reinstálala."
 }

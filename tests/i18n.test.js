@@ -14,6 +14,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
+import { USER_GEAR_CODES } from "../app/core/user-gear.js";
 import { SUPPORTED_LOCALES, createT, pickLocale, placeholders } from "../app/i18n/i18n.js";
 
 /** @param {string} locale */
@@ -108,6 +109,16 @@ describe("createT", () => {
 
   test("does not read inherited properties as keys", () => {
     assert.equal(t("toString"), "toString");
+  });
+});
+
+describe("error strings", () => {
+  test("every user-facing core code has an err.<code> string in every locale", () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      for (const code of [...USER_GEAR_CODES, "data-invalid"]) {
+        assert.ok(catalogs[locale][`err.${code}`], `${locale}: missing err.${code}`);
+      }
+    }
   });
 });
 

@@ -7,5 +7,13 @@
   "status.online": "Online",
   "status.offline": "Offline",
   "update.available": "An update is available.",
-  "update.reload": "Reload"
+  "update.reload": "Reload",
+  "err.unknown-skill": "Unknown skill: {skill}.",
+  "err.kind-mismatch": "{skill} can't go here.",
+  "err.level-out-of-range": "{skill} goes from level 1 to {max}.",
+  "err.skill-repeated": "{skill} is listed twice.",
+  "err.too-many-skills": "A talisman has at most {max} skills.",
+  "err.too-many-slots": "This fits at most {max} slots.",
+  "err.bad-slots": "Slot sizes go from 1 to {max}.",
+  "err.data-invalid": "The game data failed its checks ({code}). Reload the app; if it keeps happening, reinstall it."
 }
