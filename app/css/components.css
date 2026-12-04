@@ -180,3 +180,352 @@
   margin: 0 auto;
   padding-top: 15vh;
 }
+
+/* Utilities */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Inputs and selects (M3b) */
+
+.input,
+.select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--seam);
+  border-radius: var(--radius);
+  background: var(--plate);
+  color: var(--bone);
+}
+
+.input:hover,
+.select:hover {
+  border-color: var(--ash);
+}
+
+.select:disabled {
+  opacity: 0.5;
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.field-row > .field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--ember-mark);
+}
+
+/* Chosen skills: name, level gems, remove */
+
+.chosen {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chosen-empty {
+  padding: 0.25rem 0;
+  color: var(--ash);
+}
+
+.chosen-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--seam);
+}
+
+.chosen-row:first-child {
+  border-top: 1px solid var(--seam);
+}
+
+.chosen-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.chosen-name .meta {
+  font-weight: 400;
+}
+
+.gems {
+  display: flex;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.gem {
+  position: relative;
+  display: flex;
+}
+
+.gem input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.gem label {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.gem label::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid var(--ash);
+  transform: rotate(45deg);
+}
+
+.gem.is-filled label::before {
+  background: var(--ember-mark);
+  border-color: var(--ember-mark);
+}
+
+.gem input:hover + label::before {
+  border-color: var(--bone);
+}
+
+.gem input:focus-visible + label {
+  outline: 2px solid var(--ember-mark);
+  outline-offset: -2px;
+}
+
+.icon-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ash);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--seam);
+  color: var(--bone);
+}
+
+/* Browsing skills */
+
+.skill-browse {
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: 0 0 0.25rem;
+  border: 1px solid var(--seam);
+  border-radius: var(--radius);
+  background: var(--plate);
+}
+
+.skill-group-title {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.25rem;
+  background: var(--plate);
+  color: var(--ash);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.skill-options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  text-align: left;
+  cursor: pointer;
+}
+
+.skill-option:hover {
+  background: var(--plate-raised);
+}
+
+.skill-option:focus-visible {
+  outline-offset: -2px;
+}
+
+.skill-option[aria-disabled="true"] {
+  color: var(--ash);
+  cursor: default;
+}
+
+.skill-option[aria-disabled="true"] .meta {
+  color: var(--ember-ink);
+}
+
+/* Slot sizes as small numbered squares */
+
+.slots {
+  display: inline-flex;
+  gap: 0.3rem;
+  vertical-align: middle;
+}
+
+.slot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1.5px solid var(--ash);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* The Search screen's action bar stays in reach while the form scrolls */
+
+.search-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0 -2.25rem -3rem;
+  padding: 0.875rem 2.25rem 1rem;
+  border-top: 1px solid var(--seam);
+  background: var(--iron);
+}
+
+.status {
+  min-height: 1.5em;
+  color: var(--ash);
+  font-size: var(--step--1);
+}
+
+@media (max-width: 899.98px) {
+  .search-actions {
+    bottom: calc(var(--bar-height) + env(safe-area-inset-bottom));
+    margin: 0 -1rem -2rem;
+    padding: 0.75rem 1rem;
+  }
+}
+
+.result-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+/* Dialogs */
+
+.dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: min(46rem, calc(100dvh - 2rem));
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--seam);
+  border-radius: var(--radius);
+  background: var(--plate);
+  color: var(--bone);
+}
+
+.dialog::backdrop {
+  background: rgb(8 12 16 / 0.6);
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.piece-list {
+  min-height: 8rem;
+  max-height: 22rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--seam);
+  list-style: none;
+}
+
+.piece-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--seam);
+}
+
+.piece-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.dialog-actions > p {
+  margin-right: auto;
+}

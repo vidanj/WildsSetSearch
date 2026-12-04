@@ -24,6 +24,8 @@ import { icon } from "./icons.js";
 import { hrefFor } from "./router.js";
 import { renderAbout } from "./screens/about.js";
 import { renderPlaceholder } from "./screens/placeholder.js";
+import { renderResults } from "./screens/results.js";
+import { renderSearch } from "./screens/search.js";
 import { renderSettings } from "./screens/settings.js";
 
 /**
@@ -33,10 +35,19 @@ import { renderSettings } from "./screens/settings.js";
  * @property {string} locale
  * @property {import('../core/userdata.js').Settings} settings
  * @property {import('../core/types.js').GameData} data
+ * @property {any} names  the active locale's names document
+ * @property {any[]} otherNames  the other locales' names documents (search matches them too)
  * @property {any} manifest  the dataset's manifest.json
+ * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
+ * @property {() => {talismans: import('../core/types.js').OwnedTalisman[], decorations: Record<string, number>}} gear
  * @property {Promise<string | null>} cacheVersion  the offline copy's version, when known
  * @property {boolean} storagePersistent
- * @property {{updateSettings: (changes: Partial<import('../core/userdata.js').Settings>) => void}} actions
+ * @property {{
+ *   updateSettings: (changes: Partial<import('../core/userdata.js').Settings>) => void,
+ *   setForm: (form: import('../core/request-form.js').SearchForm) => void,
+ *   runSearch: () => void,
+ *   cancelSearch: () => void,
+ * }} actions
  */
 
 /** @typedef {import('./router.js').Route} Route */
@@ -58,7 +69,7 @@ function panesFor(ctx, route) {
   switch (route) {
     case "search":
     case "results":
-      return [renderPlaceholder(ctx, "search"), renderPlaceholder(ctx, "results")];
+      return [renderSearch(ctx), renderResults(ctx)];
     case "gear":
     case "saved":
       return [renderPlaceholder(ctx, route)];

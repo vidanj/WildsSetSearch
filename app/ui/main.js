@@ -9,7 +9,8 @@
  *   2. pick the language (saved choice, or the device's) and load its strings;
  *   3. load and validate the game data (ui/data-loader.js); on failure show
  *      the error screen instead of the app;
- *   4. build the shell and start the router;
+ *   4. restore the saved search form (checked against the current data),
+ *      start the solver client, build the shell and start the router;
  *   5. start the service worker update flow (once per page load).
  * Changing the language in Settings runs steps 2-4 again in place (the
  * names of skills and armor change with it); changing the theme only
@@ -19,13 +20,17 @@
  * Design: DOCS/PLAN.md §4 (UI), §5 (PWA), DOCS/IMPLEMENTATION.md M3a.
  */
 
+import { DEFAULT_FORM, formToStore, normalizeForm } from "../core/request-form.js";
 import { SUPPORTED_LOCALES, createT, pickLocale } from "../i18n/i18n.js";
 import { loadGameData } from "./data-loader.js";
 import { getServiceWorkerVersion, initPwa } from "./pwa.js";
 import { startRouter } from "./router.js";
 import { renderError } from "./screens/error.js";
+import { createSearchRunner } from "./search-runner.js";
 import { createShell } from "./shell.js";
+import { createSolverClient } from "./solver-client.js";
 import { createStorage, loadSettings, saveSettings } from "./storage.js";
+import { createStore } from "./store.js";
 
 /** @typedef {import('../core/userdata.js').Settings} Settings */
 
@@ -36,6 +41,21 @@ let shell = null;
 let stopRouter = null;
 /** @type {Promise<string | null> | null} */
 let cacheVersion = null;
+/** @type {ReturnType<typeof createSolverClient> | null} */
+let solver = null;
+
+/**
+ * What the screens share for the whole page visit: the search form and the
+ * current search. It outlives a language switch (which rebuilds the screens).
+ */
+const session = createStore({
+  form: /** @type {import('../core/request-form.js').SearchForm} */ (structuredClone(DEFAULT_FORM)),
+  search: /** @type {import('./search-status.js').SearchState} */ ({ status: "idle", results: [], elapsedMs: 0 }),
+});
+let formLoaded = false;
+
+/** What My gear holds (M3d fills it in; until then nothing is owned). */
+const gear = () => ({ talismans: [], decorations: {} });
 
 /** @param {Settings['theme']} theme */
 function applyTheme(theme) {
@@ -79,7 +99,7 @@ async function boot(override = null) {
   if (!root) throw new Error("index.html is missing #app");
 
   startPwaOnce();
-  const loaded = await loadGameData(locale);
+  const loaded = await loadGameData(locale, SUPPORTED_LOCALES);
   if (!loaded.ok) {
     stopRouter?.();
     shell = null;
@@ -87,13 +107,25 @@ async function boot(override = null) {
     return;
   }
 
+  if (!formLoaded) {
+    session.update({ form: normalizeForm(storage.get("search-form"), loaded.data).form });
+    formLoaded = true;
+  }
+  solver?.dispose();
+  solver = createSolverClient({ data: loaded.data, coreDoc: loaded.coreDoc, namesDoc: loaded.namesDoc });
+  const runner = createSearchRunner({ data: loaded.data, solver, session, gear });
+
   /** @type {import('./shell.js').ScreenContext} */
   const ctx = {
     t,
     locale,
     settings,
     data: loaded.data,
+    names: loaded.namesDoc[locale],
+    otherNames: loaded.otherNames,
     manifest: loaded.manifest,
+    session,
+    gear,
     cacheVersion: /** @type {Promise<string | null>} */ (cacheVersion),
     storagePersistent: storage.persistent,
     actions: {
@@ -108,6 +140,12 @@ async function boot(override = null) {
         ctx.settings = next;
         applyTheme(next.theme);
       },
+      setForm(form) {
+        session.update({ form });
+        storage.set("search-form", formToStore(form));
+      },
+      runSearch: () => runner.run(),
+      cancelSearch: () => runner.cancel(),
     },
   };
 

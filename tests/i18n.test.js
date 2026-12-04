@@ -15,7 +15,8 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import { USER_GEAR_CODES } from "../app/core/user-gear.js";
-import { SUPPORTED_LOCALES, createT, pickLocale, placeholders } from "../app/i18n/i18n.js";
+import { SUPPORTED_LOCALES, createT, pickLocale, placeholders, plural } from "../app/i18n/i18n.js";
+import { realData } from "./helpers/real-data.js";
 
 /** @param {string} locale */
 function loadCatalog(locale) {
@@ -109,6 +110,40 @@ describe("createT", () => {
 
   test("does not read inherited properties as keys", () => {
     assert.equal(t("toString"), "toString");
+  });
+});
+
+describe("plural", () => {
+  const t = createT({ "n.one": "{count} set", "n.other": "{count} sets", "only.other": "{count} things" });
+
+  test("picks the locale's plural category, falling back to other", () => {
+    assert.equal(plural(t, "en", "n", 1), "1 set");
+    assert.equal(plural(t, "en", "n", 2), "2 sets");
+    assert.equal(plural(t, "en", "n", 0), "0 sets");
+    assert.equal(plural(t, "es-419", "n", 1), "1 set");
+    const million = new Intl.NumberFormat("es-419").format(1000000);
+    assert.equal(plural(t, "es-419", "n", 1000000), `${million} sets`, "Spanish 'many' falls back to other");
+    assert.equal(plural(t, "en", "only", 1), "1 things", "no .one key: other is used");
+  });
+
+  test("formats the count for the locale", () => {
+    assert.equal(plural(t, "en", "n", 1500), "1,500 sets");
+  });
+
+  test("every plural key in the catalogs has an .other form", () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      const bases = new Set(Object.keys(catalogs[locale]).filter((k) => /\.(zero|one|two|few|many)$/.test(k)).map((k) => k.replace(/\.[a-z]+$/, "")));
+      for (const base of bases) assert.ok(`${base}.other` in catalogs[locale], `${locale}: ${base}.other`);
+    }
+  });
+});
+
+describe("weapon types", () => {
+  test("every weapon type in the data has a name in every locale", () => {
+    const types = new Set(realData().weapons.map((w) => w.type));
+    for (const locale of SUPPORTED_LOCALES) {
+      for (const type of types) assert.ok(catalogs[locale][`weaponType.${type}`], `${locale}: weaponType.${type}`);
+    }
   });
 });
 

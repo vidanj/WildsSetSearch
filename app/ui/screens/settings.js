@@ -16,40 +16,9 @@
  */
 
 import { APP_VERSION } from "../../version.js";
+import { segmented } from "../components/controls.js";
 import { h } from "../dom.js";
 import { hrefFor } from "../router.js";
-
-/**
- * A row of radio buttons styled as one segmented control.
- * @param {{name: string, legend: string, value: string, options: [string, string][], onChange: (value: string) => void}} spec
- */
-function segmented({ name, legend, value, options, onChange }) {
-  return h(
-    "fieldset",
-    { class: "field" },
-    h("legend", { class: "field-label" }, legend),
-    h(
-      "div",
-      { class: "segmented" },
-      options.map(([optionValue, label]) => {
-        const id = `${name}-${optionValue}`;
-        return h(
-          "span",
-          { class: "segment" },
-          h("input", {
-            type: "radio",
-            name,
-            id,
-            value: optionValue,
-            checked: optionValue === value,
-            onchange: () => onChange(optionValue),
-          }),
-          h("label", { for: id }, label),
-        );
-      }),
-    ),
-  );
-}
 
 /** @param {import('../shell.js').ScreenContext} ctx */
 export function renderSettings(ctx) {

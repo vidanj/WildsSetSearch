@@ -65,6 +65,27 @@ export function placeholders(text) {
 }
 
 /**
+ * Picks the plural form of a message: the key "<key>.<category>", where the
+ * category comes from Intl.PluralRules for the locale ("one", "other", and in
+ * Spanish also "many"), falling back to "<key>.other". The count is passed
+ * to the message as {count}, formatted for the locale.
+ *
+ * @param {(key: string, params?: Readonly<Record<string, string | number>>) => string} t
+ * @param {string} locale
+ * @param {string} key
+ * @param {number} count
+ * @param {Readonly<Record<string, string | number>>} [params]
+ * @returns {string}
+ */
+export function plural(t, locale, key, count, params = {}) {
+  const category = new Intl.PluralRules(locale).select(count);
+  const formatted = new Intl.NumberFormat(locale).format(count);
+  const specific = `${key}.${category}`;
+  const text = t(specific, { ...params, count: formatted });
+  return text === specific ? t(`${key}.other`, { ...params, count: formatted }) : text;
+}
+
+/**
  * Builds the lookup function for one locale's strings.
  *
  * @param {Readonly<Record<string, string>>} strings
