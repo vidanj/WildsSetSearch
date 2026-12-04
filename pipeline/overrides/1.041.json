@@ -1,0 +1,111 @@
+{
+  "gameVersion": "1.041",
+  "limits": {
+    "talisman": {
+      "maxSkills": 3,
+      "maxArmorSlots": 3,
+      "maxWeaponSlots": 1
+    },
+    "verified": false,
+    "source": "Not in mhdb-wilds-data (DOCS/PLAN.md § Data formats). Permissive bounds from the PLAN.md §Context research notes: appraised talismans have up to 3 skills plus armor slots, and rarity 8 adds a weapon slot. They only bound user input, so they err on the side of allowing; check in-game."
+  },
+  "expectedCounts": {
+    "_source": "Observed at mhdb-wilds-data @ 15ab3828 (DOCS/PLAN.md § Data formats). A difference is a warning, so a pin move shows what changed.",
+    "skills.armor": 71,
+    "skills.weapon": 66,
+    "skills.set": 25,
+    "skills.group": 17,
+    "series": 183,
+    "armor": 714,
+    "decorations": 361,
+    "charms": 183,
+    "weapons": 1160
+  },
+  "exclude": [],
+  "crosscheckExplained": [
+    {
+      "section": "series",
+      "key": "arkveld-gamma",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "series",
+      "key": "azure-age-alpha",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "series",
+      "key": "gala-suit-alpha",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "series",
+      "key": "rompomask-alpha",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "series",
+      "key": "sororal-alpha",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "skills",
+      "key": "convert-water-resistance",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "skills",
+      "key": "shattering-reflection",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "weapons",
+      "key": "bow:azure-era-soaring-dragon",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "weapons",
+      "key": "bow:azure-era-wyrmbow",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "weapons",
+      "key": "great-sword:shatterseal",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "weapons",
+      "key": "great-sword:shatterseal-drakesnest",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "weapons",
+      "key": "long-sword:azure-star-blade",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "weapons",
+      "key": "long-sword:azure-star-dragon-dance",
+      "kind": "only-in-data",
+      "reason": "Not on Kiranico, which stopped at game version 1.040; present at the newer mhdb-wilds-data pin (cross-check 2026-12-04)"
+    },
+    {
+      "section": "weapons",
+      "key": "dual-blades:eternal-cusp",
+      "kind": "name-es-419",
+      "reason": "The three merged source records disagree on capitalization ('Cúspide Eterna' once, 'Cúspide eterna' twice); the pipeline uses the majority form. Check in-game."
+    }
+  ]
+}

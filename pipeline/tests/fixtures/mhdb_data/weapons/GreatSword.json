@@ -1,0 +1,434 @@
+[
+  {
+    "game_id": 1,
+    "kind": "great-sword",
+    "sharpness": {
+      "red": 60,
+      "orange": 60,
+      "yellow": 50,
+      "green": 30,
+      "blue": 0,
+      "white": 0,
+      "purple": 0
+    },
+    "handicraft": [
+      50
+    ],
+    "names": {
+      "ja": "ホープブレイドⅠ",
+      "en": "Hope Blade I",
+      "fr": "Lame d'espoir",
+      "it": "Spadone speranza I",
+      "de": "Hoffnungsklinge I",
+      "es": "Hoja de esperanza I",
+      "ru": "Клинок надежды I",
+      "pl": "Ostrze nadziei I",
+      "pt-BR": "Lâmina da Esperança I",
+      "ko": "호프블레이드Ⅰ",
+      "zh-Hant": "希望大劍Ⅰ",
+      "zh-Hans": "希望大剑Ⅰ",
+      "ar": "نصل الأمل 1",
+      "th": "ดาบใหญ่โฮป I",
+      "es-419": "Hoja de esperanza I"
+    },
+    "descriptions": {
+      "ja": "東地域の調査に向けて特別に仕立て\r\nられた大剣。その巨大な刃は、\r\n周囲をなぎ払い渾身の一撃を放つ。",
+      "en": "A great sword made specifically\r\nfor the expedition. Its large\r\nblade can clear the area in\r\none sweep.",
+      "fr": "Grande épée spécialement\r\nconçue pour l'expédition. Sa\r\nlame colossale dispose d'une\r\nportée impressionnante.",
+      "it": "Uno spadone creato appositamente\r\nper la spedizione. La sua grande\r\nlama può sgombrare l'area\r\nin un solo colpo.",
+      "de": "Ein speziell für die Expedition\r\nangefertigtes Großschwert. Seine\r\nriesige Klinge kann ein Gebiet in\r\neinem Hieb von Feinden befreien.",
+      "es": "Gran espada fabricada ex\r\nprofeso para la expedición.\r\nSu gran hoja permite despejar\r\nla zona de un solo barrido.",
+      "ru": "Двуручный меч, изготовленный\r\nспециально для экспедиции. Таким\r\nбольшим клинком можно сбить\r\nс ног сразу нескольких врагов.",
+      "pl": "Dwuręczny miecz wykonany\r\nspecjalnie na tę ekspedycję.\r\nWielkie ostrze oczyści teren\r\nza jednym zamachem.",
+      "pt-BR": "Espadão feito para a expedição.\r\nCom sua grande lâmina, pode\r\nvarrer a área em um só golpe.",
+      "ko": "동쪽 지역 조사를 위해\r\n특별히 만든 대검.\r\n거대한 칼날이 주변을 휩쓸며\r\n혼신의 일격을 날린다.",
+      "zh-Hant": "為東部地區調查特別開發的大劍。\r\n巨大的刀刃能橫掃四周，揮出\r\n全力一擊。",
+      "zh-Hans": "为调查东部地区而特别制作的大剑。\r\n巨大的刀刃挥出全力一击，横扫四\r\n合。",
+      "ar": "سيف عظيم مصنوع خصيصًا للبعثة.\r\nنصله الكبير قادر على اجتياح المنطقة\r\nبضربة واحدة.",
+      "th": "ดาบใหญ่ที่สร้างขึ้นมาเพื่อการสำรวจ\r\nโดยเฉพาะ ใบดาบขนาดใหญ่\r\nสามารถกวาดล้างพื้นที่ได้\r\nด้วยการฟันเพียงครั้งเดียว",
+      "es-419": "Una gran espada hecha para la\r\nexpedición. Su hoja de gran\r\ntamaño puede despejar el área\r\ncon tan solo blandirla una vez."
+    },
+    "rarity": 1,
+    "attack_raw": 90,
+    "affinity": 0,
+    "defense": 0,
+    "slots": [],
+    "specials": [],
+    "crafting": {
+      "zenny_cost": 200,
+      "inputs": {},
+      "previous_id": null,
+      "branches": [
+        2,
+        15,
+        65
+      ],
+      "is_shortcut": false,
+      "column": 0,
+      "row": 0
+    },
+    "skills": {},
+    "series_id": 1
+  },
+  {
+    "game_id": 3,
+    "kind": "great-sword",
+    "sharpness": {
+      "red": 50,
+      "orange": 60,
+      "yellow": 80,
+      "green": 60,
+      "blue": 0,
+      "white": 0,
+      "purple": 0
+    },
+    "handicraft": [
+      50
+    ],
+    "names": {
+      "ja": "ホープブレイドⅢ",
+      "en": "Hope Blade III",
+      "fr": "Lame d'espoir III",
+      "it": "Spadone speranza III",
+      "de": "Hoffnungsklinge III",
+      "es": "Hoja de esperanza III",
+      "ru": "Клинок надежды III",
+      "pl": "Ostrze nadziei III",
+      "pt-BR": "Lâmina da Esperança III",
+      "ko": "호프블레이드Ⅲ",
+      "zh-Hant": "希望大劍Ⅲ",
+      "zh-Hans": "希望大剑Ⅲ",
+      "ar": "نصل الأمل 3",
+      "th": "ดาบใหญ่โฮป III",
+      "es-419": "Hoja de esperanza III"
+    },
+    "descriptions": {
+      "ja": "東地域の調査に向けて特別に仕立て\r\nられた大剣。その巨大な刃は、\r\n周囲をなぎ払い渾身の一撃を放つ。",
+      "en": "A great sword made specifically\r\nfor the expedition. Its large\r\nblade can clear the area in\r\none sweep.",
+      "fr": "Grande épée spécialement\r\nconçue pour l'expédition. Sa\r\nlame colossale dispose d'une\r\nportée impressionnante.",
+      "it": "Uno spadone creato appositamente\r\nper la spedizione. La sua grande\r\nlama può sgombrare l'area\r\nin un solo colpo.",
+      "de": "Ein speziell für die Expedition\r\nangefertigtes Großschwert. Seine\r\nriesige Klinge kann ein Gebiet in\r\neinem Hieb von Feinden befreien.",
+      "es": "Gran espada fabricada ex\r\nprofeso para la expedición.\r\nSu gran hoja permite despejar\r\nla zona de un solo barrido.",
+      "ru": "Двуручный меч, изготовленный\r\nспециально для экспедиции. Таким\r\nбольшим клинком можно сбить\r\nс ног сразу нескольких врагов.",
+      "pl": "Dwuręczny miecz wykonany\r\nspecjalnie na tę ekspedycję.\r\nWielkie ostrze oczyści teren\r\nza jednym zamachem.",
+      "pt-BR": "Espadão feito para a expedição.\r\nCom sua grande lâmina, pode\r\nvarrer a área em um só golpe.",
+      "ko": "동쪽 지역 조사를 위해\r\n특별히 만든 대검.\r\n거대한 칼날이 주변을 휩쓸며\r\n혼신의 일격을 날린다.",
+      "zh-Hant": "為東部地區調查特別開發的大劍。\r\n巨大的刀刃能橫掃四周，揮出\r\n全力一擊。",
+      "zh-Hans": "为调查东部地区而特别制作的大剑。\r\n巨大的刀刃挥出全力一击，横扫四\r\n合。",
+      "ar": "سيف عظيم مصنوع خصيصًا للبعثة.\r\nنصله الكبير قادر على اجتياح المنطقة\r\nبضربة واحدة.",
+      "th": "ดาบใหญ่ที่สร้างขึ้นมาเพื่อการสำรวจ\r\nโดยเฉพาะ ใบดาบขนาดใหญ่\r\nสามารถกวาดล้างพื้นที่ได้\r\nด้วยการฟันเพียงครั้งเดียว",
+      "es-419": "Una gran espada hecha para la\r\nexpedición. Su hoja de gran\r\ntamaño puede despejar el área\r\ncon tan solo blandirla una vez."
+    },
+    "rarity": 3,
+    "attack_raw": 130,
+    "affinity": 0,
+    "defense": 0,
+    "slots": [],
+    "specials": [],
+    "crafting": {
+      "zenny_cost": 1500,
+      "inputs": {
+        "54": 2,
+        "55": 3
+      },
+      "previous_id": 2,
+      "branches": [
+        4,
+        28
+      ],
+      "is_shortcut": false,
+      "column": 3,
+      "row": 0
+    },
+    "skills": {
+      "-2096489472": 1,
+      "1444935552": 1
+    },
+    "series_id": 1
+  },
+  {
+    "game_id": 70,
+    "kind": "great-sword",
+    "sharpness": {
+      "red": 80,
+      "orange": 40,
+      "yellow": 60,
+      "green": 80,
+      "blue": 40,
+      "white": 0,
+      "purple": 0
+    },
+    "handicraft": [
+      20,
+      30
+    ],
+    "names": {
+      "ja": "アーティアブレイドⅠ",
+      "en": "Artian Blade I",
+      "fr": "Lame Artian",
+      "it": "Lama Artian I",
+      "de": "Artian-Klinge I",
+      "es": "Filo artiano I",
+      "ru": "Артианский клинок I",
+      "pl": "Artiańskie ostrze I",
+      "pt-BR": "Lâmina Artiana I",
+      "ko": "아티어블레이드Ⅰ",
+      "zh-Hant": "機械大劍Ⅰ",
+      "zh-Hans": "机械大剑Ⅰ",
+      "ar": "نصل أرتيان 1",
+      "th": "ดาบใหญ่อาร์เทียน I",
+      "es-419": "Hoja artiana I"
+    },
+    "descriptions": {
+      "ja": "発見された武器片で組み上げた\r\n古代の大剣。使い手の込めた力に\r\n応じて姿を変えると言われている。",
+      "en": "A weapon assembled from\r\nunearthed fragments. Long ago,\r\nthese would morph based on\r\nthe force applied.",
+      "fr": "À base de fragments d'arme.\r\nAutrefois, ces lames changeaient\r\nde forme selon la force employée.",
+      "it": "Un'arma composta di frammenti\r\ndissotterrati. Un tempo era in\r\ngrado di cambiare forma in base\r\nalla forza applicata.",
+      "de": "Eine Waffe aus ausgegrabenen\r\nFragmenten. Vor langer Zeit\r\nverwandelte sie sich je nach\r\nangewandter Kraft.",
+      "es": "Arma ensamblada con fragmentos\r\ndesenterrados. Tiempo atrás, se\r\nhabrían transformado según la\r\nfuerza aplicada.",
+      "ru": "Оружие, собранное из найденных\r\nфрагментов. Когда-то его форма\r\nменялась в зависимости от\r\nприложенного усилия.",
+      "pl": "Broń złożona z wykopanych\r\nfragmentów. Dawno temu\r\nw zależności od użytej siły\r\nmogły zmieniać kształt.",
+      "pt-BR": "Arma montada a partir de\r\nfragmentos desenterrados.\r\nAntigamente, mudava de\r\nforma conforme a força aplicada.",
+      "ko": "발견된 무기 조각으로 제작한\r\n고대 대검. 장비 사용자가\r\n담은 힘에 따라\r\n형태를 바꾼다고 한다.",
+      "zh-Hant": "以發現的武器碎片組成的古代大劍。\r\n據說會依照使用者灌注的力量而變\r\n形。",
+      "zh-Hans": "由发现的武器碎片组成的古代大剑。\r\n据说它能根据使用者灌注的力量而\r\n改变自身的形态。",
+      "ar": "سلاح تم تجميعه من شظايا مكتشفة.\r\nمنذ وقت طويل مضى، كانت\r\nهذه الشظايا تتحول\r\nتبعًا للقوة التي تتعرض لها.",
+      "th": "อาวุธที่ประกอบขึ้นจากชิ้นส่วนที่ถูก\r\nขุดพบ ในสมัยก่อน\r\nอาวุธเหล่านี้จะแปรสภาพ\r\nไปตามแรงที่ใช้",
+      "es-419": "Arma ensamblada con fragmentos\r\ndesenterrados. Tiempo atrás, se\r\nhabrían transformado según la\r\nfuerza aplicada."
+    },
+    "rarity": 6,
+    "attack_raw": 170,
+    "affinity": 5,
+    "defense": 0,
+    "slots": [
+      2,
+      2,
+      2
+    ],
+    "specials": [],
+    "crafting": {
+      "zenny_cost": 40,
+      "inputs": {},
+      "previous_id": null,
+      "branches": [],
+      "is_shortcut": false,
+      "column": 0,
+      "row": 0
+    },
+    "skills": {},
+    "series_id": null
+  },
+  {
+    "game_id": 87,
+    "kind": "great-sword",
+    "sharpness": {
+      "red": 140,
+      "orange": 40,
+      "yellow": 40,
+      "green": 80,
+      "blue": 30,
+      "white": 20,
+      "purple": 0
+    },
+    "handicraft": [
+      50
+    ],
+    "names": {
+      "ja": "忘却のオストランツァ",
+      "en": "Ostrak Oblivion",
+      "fr": "Ostrak oublié",
+      "it": "Ostrakon dell'oblio",
+      "de": "Ostrak-Vergessen",
+      "es": "Ostrak olvidado",
+      "ru": "Острак забвения",
+      "pl": "Ostrak Zagłady",
+      "pt-BR": "Ostrak Esquecido",
+      "ko": "망각의 오스트란차",
+      "zh-Hant": "遺忘刻印英勇大劍",
+      "zh-Hans": "忘却之碑英勇大剑",
+      "ar": "غفلة أوستراك",
+      "th": "คมลบล้างภพ",
+      "es-419": "Olvido de Ostrak"
+    },
+    "descriptions": {
+      "ja": "秘めたる性能を呑みこむ異形の\r\n哀絶。忘れ去られし刻の果てに\r\n見せる姿は、未だ嘆きか哀しみか。",
+      "en": "A grotesque loneliness that\r\nthirsts for potential, unable\r\nto recall aught but woe.",
+      "fr": "Sa monstrueuse solitude\r\nen quête de potentiel ne se\r\nsouvient que du malheur.",
+      "it": "Una solitudine grottesca\r\nassetata di potenziale, incapace\r\ndi ricordare altro che dolore.",
+      "de": "Groteske Einsamkeit, die sich\r\nnur an Leid erinnert und nach\r\nPotenzial dürstet.",
+      "es": "Una soledad grotesca que ansía\r\npotencial, incapaz de recordar\r\nnada que no sea el dolor.",
+      "ru": "Жуткое воплощение одиночества,\r\nжаждущее большего. В его памяти\r\nне сохранилось ничего, кроме\r\nбезграничного горя.",
+      "pl": "Łaknąca potencjału groteskowa\r\nsamotność. Nie pamięta niczego\r\noprócz niedoli.",
+      "pt-BR": "Solidão grotesca que anseia pelo\r\npotencial, incapaz de se lembrar\r\nde algo além do infortúnio.",
+      "ko": "숨겨진 성능을 흡수한 이형의\r\n애절함. 잊힌 시간의 끝에\r\n보이는 모습은\r\n여전히 한탄인가 슬픔인가.",
+      "zh-Hant": "異形的哀絕吞噬潛藏性能。在被遺忘\r\n的時光盡頭所展現的姿態，至今仍不\r\n知是悲嘆或哀痛。",
+      "zh-Hans": "吞噬隐藏性能的异形之哀绝。于被\r\n遗忘时空的尽头显现的姿态，究竟\r\n是恸哭还是哀伤。",
+      "ar": "وحدة فظيعة متعطّشة لاكتشاف\r\nقدرتها الكامنة، عاجزة\r\nعن تذكر أي شيء سوى البؤس.",
+      "th": "ความอ้างว้างแสนบิดเบี้ยวที่หิว\r\nกระหายพลังแฝง ไม่อาจจดจำ\r\nสิ่งใดได้นอกจากความโศกเศร้า",
+      "es-419": "Una soledad grotesca que ansía alcanzar\r\nsu potencial, incapaz de recordar\r\notra cosa que no sea aflicción."
+    },
+    "rarity": 8,
+    "attack_raw": 200,
+    "affinity": -10,
+    "defense": 0,
+    "slots": [
+      3,
+      3,
+      3
+    ],
+    "specials": [],
+    "crafting": {
+      "zenny_cost": 300,
+      "inputs": {},
+      "previous_id": null,
+      "branches": [],
+      "is_shortcut": false,
+      "column": 0,
+      "row": 0
+    },
+    "skills": {},
+    "series_id": null
+  },
+  {
+    "game_id": 88,
+    "kind": "great-sword",
+    "sharpness": {
+      "red": 140,
+      "orange": 40,
+      "yellow": 40,
+      "green": 50,
+      "blue": 70,
+      "white": 10,
+      "purple": 0
+    },
+    "handicraft": [
+      50
+    ],
+    "names": {
+      "ja": "忘却のオストランツァ",
+      "en": "Ostrak Oblivion",
+      "fr": "Ostrak oublié",
+      "it": "Ostrakon dell'oblio",
+      "de": "Ostrak-Vergessen",
+      "es": "Ostrak olvidado",
+      "ru": "Острак забвения",
+      "pl": "Ostrak Zagłady",
+      "pt-BR": "Ostrak Esquecido",
+      "ko": "망각의 오스트란차",
+      "zh-Hant": "遺忘刻印英勇大劍",
+      "zh-Hans": "忘却之碑英勇大剑",
+      "ar": "غفلة أوستراك",
+      "th": "คมลบล้างภพ",
+      "es-419": "Olvido de Ostrak"
+    },
+    "descriptions": {
+      "ja": "秘めたる性能を呑みこむ異形の\r\n哀絶。忘れ去られし刻の果てに\r\n見せる姿は、未だ嘆きか哀しみか。",
+      "en": "A grotesque loneliness that\r\nthirsts for potential, unable\r\nto recall aught but woe.",
+      "fr": "Sa monstrueuse solitude\r\nen quête de potentiel ne se\r\nsouvient que du malheur.",
+      "it": "Una solitudine grottesca\r\nassetata di potenziale, incapace\r\ndi ricordare altro che dolore.",
+      "de": "Groteske Einsamkeit, die sich\r\nnur an Leid erinnert und nach\r\nPotenzial dürstet.",
+      "es": "Una soledad grotesca que ansía\r\npotencial, incapaz de recordar\r\nnada que no sea el dolor.",
+      "ru": "Жуткое воплощение одиночества,\r\nжаждущее большего. В его памяти\r\nне сохранилось ничего, кроме\r\nбезграничного горя.",
+      "pl": "Łaknąca potencjału groteskowa\r\nsamotność. Nie pamięta niczego\r\noprócz niedoli.",
+      "pt-BR": "Solidão grotesca que anseia pelo\r\npotencial, incapaz de se lembrar\r\nde algo além do infortúnio.",
+      "ko": "숨겨진 성능을 흡수한 이형의\r\n애절함. 잊힌 시간의 끝에\r\n보이는 모습은\r\n여전히 한탄인가 슬픔인가.",
+      "zh-Hant": "異形的哀絕吞噬潛藏性能。在被遺忘\r\n的時光盡頭所展現的姿態，至今仍不\r\n知是悲嘆或哀痛。",
+      "zh-Hans": "吞噬隐藏性能的异形之哀绝。于被\r\n遗忘时空的尽头显现的姿态，究竟\r\n是恸哭还是哀伤。",
+      "ar": "وحدة فظيعة متعطّشة لاكتشاف\r\nقدرتها الكامنة، عاجزة\r\nعن تذكر أي شيء سوى البؤس.",
+      "th": "ความอ้างว้างแสนบิดเบี้ยวที่หิว\r\nกระหายพลังแฝง ไม่อาจจดจำ\r\nสิ่งใดได้นอกจากความโศกเศร้า",
+      "es-419": "Una soledad grotesca que ansía alcanzar\r\nsu potencial, incapaz de recordar\r\notra cosa que no sea aflicción."
+    },
+    "rarity": 8,
+    "attack_raw": 180,
+    "affinity": 15,
+    "defense": 0,
+    "slots": [
+      3,
+      3,
+      3
+    ],
+    "specials": [],
+    "crafting": {
+      "zenny_cost": 300,
+      "inputs": {},
+      "previous_id": null,
+      "branches": [],
+      "is_shortcut": false,
+      "column": 0,
+      "row": 0
+    },
+    "skills": {},
+    "series_id": null
+  },
+  {
+    "game_id": 89,
+    "kind": "great-sword",
+    "sharpness": {
+      "red": 140,
+      "orange": 40,
+      "yellow": 40,
+      "green": 80,
+      "blue": 30,
+      "white": 20,
+      "purple": 0
+    },
+    "handicraft": [
+      50
+    ],
+    "names": {
+      "ja": "忘却のオストランツァ",
+      "en": "Ostrak Oblivion",
+      "fr": "Ostrak oublié",
+      "it": "Ostrakon dell'oblio",
+      "de": "Ostrak-Vergessen",
+      "es": "Ostrak olvidado",
+      "ru": "Острак забвения",
+      "pl": "Ostrak Zagłady",
+      "pt-BR": "Ostrak Esquecido",
+      "ko": "망각의 오스트란차",
+      "zh-Hant": "遺忘刻印英勇大劍",
+      "zh-Hans": "忘却之碑英勇大剑",
+      "ar": "غفلة أوستراك",
+      "th": "คมลบล้างภพ",
+      "es-419": "Olvido de Ostrak"
+    },
+    "descriptions": {
+      "ja": "秘めたる性能を呑みこむ異形の\r\n哀絶。忘れ去られし刻の果てに\r\n見せる姿は、未だ嘆きか哀しみか。",
+      "en": "A grotesque loneliness that\r\nthirsts for potential, unable\r\nto recall aught but woe.",
+      "fr": "Sa monstrueuse solitude\r\nen quête de potentiel ne se\r\nsouvient que du malheur.",
+      "it": "Una solitudine grottesca\r\nassetata di potenziale, incapace\r\ndi ricordare altro che dolore.",
+      "de": "Groteske Einsamkeit, die sich\r\nnur an Leid erinnert und nach\r\nPotenzial dürstet.",
+      "es": "Una soledad grotesca que ansía\r\npotencial, incapaz de recordar\r\nnada que no sea el dolor.",
+      "ru": "Жуткое воплощение одиночества,\r\nжаждущее большего. В его памяти\r\nне сохранилось ничего, кроме\r\nбезграничного горя.",
+      "pl": "Łaknąca potencjału groteskowa\r\nsamotność. Nie pamięta niczego\r\noprócz niedoli.",
+      "pt-BR": "Solidão grotesca que anseia pelo\r\npotencial, incapaz de se lembrar\r\nde algo além do infortúnio.",
+      "ko": "숨겨진 성능을 흡수한 이형의\r\n애절함. 잊힌 시간의 끝에\r\n보이는 모습은\r\n여전히 한탄인가 슬픔인가.",
+      "zh-Hant": "異形的哀絕吞噬潛藏性能。在被遺忘\r\n的時光盡頭所展現的姿態，至今仍不\r\n知是悲嘆或哀痛。",
+      "zh-Hans": "吞噬隐藏性能的异形之哀绝。于被\r\n遗忘时空的尽头显现的姿态，究竟\r\n是恸哭还是哀伤。",
+      "ar": "وحدة فظيعة متعطّشة لاكتشاف\r\nقدرتها الكامنة، عاجزة\r\nعن تذكر أي شيء سوى البؤس.",
+      "th": "ความอ้างว้างแสนบิดเบี้ยวที่หิว\r\nกระหายพลังแฝง ไม่อาจจดจำ\r\nสิ่งใดได้นอกจากความโศกเศร้า",
+      "es-419": "Una soledad grotesca que ansía alcanzar\r\nsu potencial, incapaz de recordar\r\notra cosa que no sea aflicción."
+    },
+    "rarity": 8,
+    "attack_raw": 190,
+    "affinity": 0,
+    "defense": 0,
+    "slots": [
+      3,
+      3,
+      3
+    ],
+    "specials": [],
+    "crafting": {
+      "zenny_cost": 300,
+      "inputs": {},
+      "previous_id": null,
+      "branches": [],
+      "is_shortcut": false,
+      "column": 0,
+      "row": 0
+    },
+    "skills": {},
+    "series_id": null
+  }
+]

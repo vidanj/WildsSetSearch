@@ -21,8 +21,11 @@ USER_AGENT = "WildsSetSearch-pipeline/0.1"
 MIN_REQUEST_INTERVAL_S = 1.0
 """Minimum seconds between two requests to the same host."""
 
-MHDB_DATA_RAW_BASE = "https://raw.githubusercontent.com/LartTyler/mhdb-wilds-data"
-"""Primary source: raw files of mhdb-wilds-data (GPL-3.0), addressed by commit SHA."""
+GITHUB_RAW_BASE = "https://raw.githubusercontent.com"
+"""Raw file host for the primary source (mhdb-wilds-data, GPL-3.0), addressed by commit SHA."""
+
+GITHUB_API_BASE = "https://api.github.com"
+"""GitHub REST API: used only to find the latest data commit and list a folder."""
 
 KIRANICO_BASE = "https://mhwilds.kiranico.com"
 """Cross-check source: Kiranico page data (append .txt to a page URL)."""

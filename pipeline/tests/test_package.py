@@ -31,9 +31,11 @@ class TestEtiquette(unittest.TestCase):
         self.assertGreaterEqual(pipeline.MIN_REQUEST_INTERVAL_S, 1.0)
 
     def test_source_urls_are_https_without_trailing_slash(self):
-        for url in (pipeline.MHDB_DATA_RAW_BASE, pipeline.KIRANICO_BASE):
-            self.assertTrue(url.startswith("https://"), url)
-            self.assertFalse(url.endswith("/"), url)
+        bases = {name: getattr(pipeline, name) for name in dir(pipeline) if name.endswith("_BASE")}
+        self.assertGreaterEqual(len(bases), 3)
+        for name, url in bases.items():
+            self.assertTrue(url.startswith("https://"), name)
+            self.assertFalse(url.endswith("/"), name)
 
 
 class TestSchema(unittest.TestCase):

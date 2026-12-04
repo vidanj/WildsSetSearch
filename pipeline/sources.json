@@ -1,0 +1,10 @@
+{
+  "mhdbData": {
+    "repo": "LartTyler/mhdb-wilds-data",
+    "path": "output/merged",
+    "commit": "15ab3828a3ed9700fe6ced5419b403b4072b3113",
+    "committedAt": "2026-03-27T17:04:28Z",
+    "license": "GPL-3.0",
+    "gameVersion": "1.041"
+  }
+}

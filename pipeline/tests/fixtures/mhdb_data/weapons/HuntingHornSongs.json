@@ -1,0 +1,50 @@
+[
+  {
+    "effect_id": 1,
+    "notes": [
+      "purple",
+      "purple"
+    ],
+    "names": {
+      "ja": "自分強化",
+      "en": "Self-Improvement",
+      "fr": "Auto-amélioration",
+      "it": "Automiglioramento",
+      "de": "Selbstverbesserung",
+      "es": "Automejora",
+      "ru": "Самосовершенствование",
+      "pl": "Samodoskonalenie",
+      "pt-BR": "Autoaprimoramento",
+      "ko": "자기 강화",
+      "zh-Hant": "自我強化",
+      "zh-Hans": "自我强化",
+      "ar": "التحسّن الذاتي",
+      "th": "พัฒนาตัวเอง",
+      "es-419": "Automejora"
+    }
+  },
+  {
+    "effect_id": 1,
+    "notes": [
+      "white",
+      "white"
+    ],
+    "names": {
+      "ja": "自分強化",
+      "en": "Self-Improvement",
+      "fr": "Auto-amélioration",
+      "it": "Automiglioramento",
+      "de": "Selbstverbesserung",
+      "es": "Automejora",
+      "ru": "Самосовершенствование",
+      "pl": "Samodoskonalenie",
+      "pt-BR": "Autoaprimoramento",
+      "ko": "자기 강화",
+      "zh-Hant": "自我強化",
+      "zh-Hans": "自我强化",
+      "ar": "التحسّن الذاتي",
+      "th": "พัฒนาตัวเอง",
+      "es-419": "Automejora"
+    }
+  }
+]

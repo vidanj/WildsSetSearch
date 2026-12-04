@@ -1,0 +1,207 @@
+[
+  {
+    "game_id": -2084662144,
+    "is_random": false,
+    "ranks": [
+      {
+        "names": {
+          "ja": "防風の護石Ⅰ",
+          "en": "Windproof Charm I",
+          "fr": "Talisman de vent",
+          "it": "Amuleto paravento I",
+          "de": "Windsicher-Talisman I",
+          "es": "Amuleto antiviento I",
+          "ru": "Оберег от ветра I",
+          "pl": "Amulet wiatrochronu I",
+          "pt-BR": "Amuleto Antivento I",
+          "ko": "방풍의 호석Ⅰ",
+          "zh-Hant": "防風護石Ⅰ",
+          "zh-Hans": "防风护石Ⅰ",
+          "ar": "تميمة صد الرياح 1",
+          "th": "เครื่องรางกันลม I",
+          "es-419": "Amuleto de viento I"
+        },
+        "descriptions": {
+          "ja": "装備することで風圧耐性スキルが\r\n発動するお守り。",
+          "en": "A charm that grants the\r\nWindproof skill.",
+          "fr": "Un talisman qui confère\r\nle talent Pare-vent.",
+          "it": "Un amuleto che potenzia\r\nl'abilità Paravento.",
+          "de": "Dieses Amulett gewährt die\r\nWindsicher-Fähigkeit.",
+          "es": "Amuleto que otorga la habilidad\r\n\"antiviento\".",
+          "ru": "Оберег, дарующий навык\r\n«Защита от ветра».",
+          "pl": "Amulet, który zapewnia\r\numiejętność Wiatrochron.",
+          "pt-BR": "Amuleto que concede a habilidade\r\nAntivento.",
+          "ko": "장비하면 풍압 내성 스킬이\r\n발동하는 부적.",
+          "zh-Hant": "發動風壓耐性技能的護身符。",
+          "zh-Hans": "发动风压耐性技能的护身符。",
+          "ar": "تميمة تمنح\r\nمهارة صد الرياح.",
+          "th": "เครื่องรางที่ช่วยมอบสกิล\r\nกันลม",
+          "es-419": "Un amuleto que otorga\r\nla habilidad Antiviento."
+        },
+        "rarity": 4,
+        "level": 1,
+        "price": 1500,
+        "skills": {
+          "-895828480": 1
+        },
+        "recipe": {
+          "inputs": {
+            "55": 2,
+            "391": 2,
+            "393": 1,
+            "504": 1
+          }
+        }
+      },
+      {
+        "names": {
+          "ja": "防風の護石Ⅱ",
+          "en": "Windproof Charm II",
+          "fr": "Talisman de vent II",
+          "it": "Amuleto paravento II",
+          "de": "WindsicherTalisman II",
+          "es": "Amuleto antiviento II",
+          "ru": "Оберег от ветра II",
+          "pl": "Amulet wiatrochronu II",
+          "pt-BR": "Amuleto Antivento II",
+          "ko": "방풍의 호석Ⅱ",
+          "zh-Hant": "防風護石Ⅱ",
+          "zh-Hans": "防风护石Ⅱ",
+          "ar": "تميمة صد الرياح 2",
+          "th": "เครื่องรางกันลม II",
+          "es-419": "Amuleto de viento II"
+        },
+        "descriptions": {
+          "ja": "装備することで風圧耐性スキルが\r\n発動するお守り。",
+          "en": "A charm that grants the\r\nWindproof skill.",
+          "fr": "Un talisman qui confère\r\nle talent Pare-vent.",
+          "it": "Un amuleto che potenzia\r\nl'abilità Paravento.",
+          "de": "Dieses Amulett gewährt die\r\nWindsicher-Fähigkeit.",
+          "es": "Amuleto que otorga la habilidad\r\n\"antiviento\".",
+          "ru": "Оберег, дарующий навык\r\n«Защита от ветра».",
+          "pl": "Amulet, który zapewnia\r\numiejętność Wiatrochron.",
+          "pt-BR": "Amuleto que concede a habilidade\r\nAntivento.",
+          "ko": "장비하면 풍압 내성 스킬이\r\n발동하는 부적.",
+          "zh-Hant": "發動風壓耐性技能的護身符。",
+          "zh-Hans": "发动风压耐性技能的护身符。",
+          "ar": "تميمة تمنح\r\nمهارة صد الرياح.",
+          "th": "เครื่องรางที่ช่วยมอบสกิล\r\nกันลม",
+          "es-419": "Un amuleto que otorga\r\nla habilidad Antiviento."
+        },
+        "rarity": 5,
+        "level": 2,
+        "price": 3000,
+        "skills": {
+          "-895828480": 2
+        },
+        "recipe": {
+          "inputs": {
+            "523": 6,
+            "525": 2,
+            "526": 4,
+            "534": 1
+          }
+        }
+      },
+      {
+        "names": {
+          "ja": "防風の護石Ⅲ",
+          "en": "Windproof Charm III",
+          "fr": "Talisman de vent III",
+          "it": "Amuleto paravento III",
+          "de": "WindsicherTalismanIII",
+          "es": "Amuleto antiviento III",
+          "ru": "Оберег от ветра III",
+          "pl": "Am. wiatrochronu III",
+          "pt-BR": "Amuleto Antivento III",
+          "ko": "방풍의 호석Ⅲ",
+          "zh-Hant": "防風護石Ⅲ",
+          "zh-Hans": "防风护石Ⅲ",
+          "ar": "تميمة صد الرياح 3",
+          "th": "เครื่องรางกันลม III",
+          "es-419": "Amuleto de viento III"
+        },
+        "descriptions": {
+          "ja": "装備することで風圧耐性スキルが\r\n発動するお守り。",
+          "en": "A charm that grants the\r\nWindproof skill.",
+          "fr": "Un talisman qui confère\r\nle talent Pare-vent.",
+          "it": "Un amuleto che potenzia\r\nl'abilità Paravento.",
+          "de": "Dieses Amulett gewährt die\r\nWindsicher-Fähigkeit.",
+          "es": "Amuleto que otorga la habilidad\r\n\"antiviento\".",
+          "ru": "Оберег, дарующий навык\r\n«Защита от ветра».",
+          "pl": "Amulet, który zapewnia\r\numiejętność Wiatrochron.",
+          "pt-BR": "Amuleto que concede a habilidade\r\nAntivento.",
+          "ko": "장비하면 풍압 내성 스킬이\r\n발동하는 부적.",
+          "zh-Hant": "發動風壓耐性技能的護身符。",
+          "zh-Hans": "发动风压耐性技能的护身符。",
+          "ar": "تميمة تمنح\r\nمهارة صد الرياح.",
+          "th": "เครื่องรางที่ช่วยมอบสกิล\r\nกันลม",
+          "es-419": "Un amuleto que otorga\r\nla habilidad Antiviento."
+        },
+        "rarity": 6,
+        "level": 3,
+        "price": 6000,
+        "skills": {
+          "-895828480": 3
+        },
+        "recipe": {
+          "inputs": {
+            "105": 3,
+            "106": 1,
+            "407": 6,
+            "408": 4
+          }
+        }
+      }
+    ]
+  },
+  {
+    "game_id": -1608406656,
+    "is_random": true,
+    "ranks": [
+      {
+        "names": {
+          "ja": "未解の護石",
+          "en": "Unknown Charm",
+          "fr": "Talisman inconnu",
+          "it": "Amuleto sconosciuto",
+          "de": "Unbekannter Talisman",
+          "es": "Amuleto desconocido",
+          "ru": "Оберег неизведанного",
+          "pl": "Amulet nieznany",
+          "pt-BR": "Amuleto Desconhecido",
+          "ko": "미지의 호석",
+          "zh-Hant": "不明護石",
+          "zh-Hans": "不明护石",
+          "ar": "تعويذة مجهولة",
+          "th": "เครื่องรางปริศนา",
+          "es-419": "Amuleto desconocido"
+        },
+        "descriptions": {
+          "ja": "いつ作成されたかも判明していない\r\nとされる護石。持ち主の隠された\r\n能力を引き出すという。",
+          "en": "A talisman of indeterminable\r\nage. Said to draw out the\r\nholder's hidden strengths.",
+          "fr": "Talisman d'un âge indéterminé.\r\nIl révélerait les forces cachées\r\nde son porteur.",
+          "it": "Un amuleto di epoca sconosciuta, \r\nche si dice possa far emergere\r\nla forza nascosta di chi lo possiede.",
+          "de": "Ein Talisman unbestimmbaren\r\nAlters. Soll die verborgenen\r\nKräfte seines Besitzers hervor-\r\nkitzeln.",
+          "es": "Un talismán de antigüedad\r\nindeterminada. Se dice que\r\nsaca a la luz las virtudes\r\nocultas del portador.",
+          "ru": "Неизвестно, когда был создан\r\nэтот талисман, но, по слухам,\r\nс его помощью можно раскрыть\r\nсвой внутренний потенциал.",
+          "pl": "Talizman o nieokreślonym wieku.\r\nPodobno wydobywa\r\nukryte moce posiadacza.",
+          "pt-BR": "Um amuleto de era desconhecida.\r\nDizem que desperta as virtudes\r\nocultas de seu portador.",
+          "ko": "제작 시기가 불명인 호석.\r\n소유자의 숨은 능력을\r\n끌어낸다고 한다.",
+          "zh-Hant": "連於何時製造都不清楚的護石。\r\n據說能引出持有者的潛在能力。",
+          "zh-Hans": "甚至不知道何时制造出的护石。\r\n相传能够激发持有者潜藏的能力。",
+          "ar": "تعويذة غامضة لا يمكن تحديد عمرها.\r\nيُقال إنها تستخرج القوى الخفية لحاملها.",
+          "th": "เครื่องรางที่ไม่ทราบอายุ ว่ากันว่า\r\nจะปลดปล่อยพลังแฝงที่อยู่ในตัว\r\nผู้สวมใส่",
+          "es-419": "Amuleto de edad indeterminada.\r\nSe dice que extrae las fuerzas\r\nocultas de su poseedor."
+        },
+        "rarity": 5,
+        "level": 1,
+        "price": 3000,
+        "skills": {},
+        "recipe": {
+          "inputs": {}
+        }
+      }
+    ]
+  }
+]

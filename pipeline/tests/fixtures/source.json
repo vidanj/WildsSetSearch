@@ -1,0 +1,20 @@
+{
+  "mhdbData": {
+    "repo": "LartTyler/mhdb-wilds-data",
+    "commit": "15ab3828a3ed9700fe6ced5419b403b4072b3113",
+    "license": "GPL-3.0"
+  },
+  "kiranico": {
+    "base": "https://mhwilds.kiranico.com",
+    "pages": [
+      "/data/skills",
+      "/data/armor-series",
+      "/data/decorations",
+      "/data/weapons",
+      "/data/armor-series/gore-a",
+      "/data/armor-series/gogmazios-a",
+      "/data/decorations/guardianblaze-jwl-3",
+      "/es-419/data/decorations/j-guardianfuego-3"
+    ]
+  }
+}

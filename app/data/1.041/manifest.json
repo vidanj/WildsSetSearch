@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "gameVersion": "1.041",
+  "license": "GPL-3.0-or-later",
+  "notice": "Monster Hunter Wilds game text and data are (C) CAPCOM. Extracted by mhdb-wilds-data (GPL-3.0); this dataset is distributed under GPL-3.0-or-later as part of Wilds Set Search.",
+  "sources": [
+    {
+      "name": "mhdb-wilds-data",
+      "role": "primary",
+      "url": "https://github.com/LartTyler/mhdb-wilds-data",
+      "commit": "15ab3828a3ed9700fe6ced5419b403b4072b3113",
+      "committedAt": "2026-03-27T17:04:28Z",
+      "license": "GPL-3.0"
+    },
+    {
+      "name": "Kiranico",
+      "role": "cross-check",
+      "url": "https://mhwilds.kiranico.com"
+    }
+  ],
+  "files": {
+    "core.json": {
+      "bytes": 417823,
+      "sha256": "0402bb2a138b016c2b9ade158711f4c5014c25b44eaf76ed59a03ce09ce68d79"
+    },
+    "names.en.json": {
+      "bytes": 163785,
+      "sha256": "80a9bf13cdbc377602431992e0a9d0c24d17ac28f5eb0f573a8ac9fbca71dfe1"
+    },
+    "names.es-419.json": {
+      "bytes": 173836,
+      "sha256": "3691c1c6e965b6b84aafd9ad8a47c7601c2a2ce41385165fde4cef135e2deaea"
+    }
+  }
+}
