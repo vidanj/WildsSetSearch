@@ -26,7 +26,7 @@ import { loadGameData } from "./data-loader.js";
 import { getServiceWorkerVersion, initPwa } from "./pwa.js";
 import { startRouter } from "./router.js";
 import { renderError } from "./screens/error.js";
-import { createSearchRunner } from "./search-runner.js";
+import { IDLE_MORE, createSearchRunner } from "./search-runner.js";
 import { createShell } from "./shell.js";
 import { createSolverClient } from "./solver-client.js";
 import { createStorage, loadSettings, saveSettings } from "./storage.js";
@@ -51,6 +51,8 @@ let solver = null;
 const session = createStore({
   form: /** @type {import('../core/request-form.js').SearchForm} */ (structuredClone(DEFAULT_FORM)),
   search: /** @type {import('./search-status.js').SearchState} */ ({ status: "idle", results: [], elapsedMs: 0 }),
+  more: /** @type {{status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}} */ (IDLE_MORE),
+  view: { sort: "defense-max" },
 });
 let formLoaded = false;
 
@@ -146,6 +148,7 @@ async function boot(override = null) {
       },
       runSearch: () => runner.run(),
       cancelSearch: () => runner.cancel(),
+      findMoreSkills: () => runner.moreSkills(),
     },
   };
 

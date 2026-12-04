@@ -38,7 +38,7 @@ import { renderSettings } from "./screens/settings.js";
  * @property {any} names  the active locale's names document
  * @property {any[]} otherNames  the other locales' names documents (search matches them too)
  * @property {any} manifest  the dataset's manifest.json
- * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
+ * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState, more: {status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}, view: {sort: string}}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
  * @property {() => {talismans: import('../core/types.js').OwnedTalisman[], decorations: Record<string, number>}} gear
  * @property {Promise<string | null>} cacheVersion  the offline copy's version, when known
  * @property {boolean} storagePersistent
@@ -47,6 +47,7 @@ import { renderSettings } from "./screens/settings.js";
  *   setForm: (form: import('../core/request-form.js').SearchForm) => void,
  *   runSearch: () => void,
  *   cancelSearch: () => void,
+ *   findMoreSkills: () => void,
  * }} actions
  */
 

@@ -19,6 +19,7 @@ import { plural } from "../i18n/i18n.js";
  * @property {'idle' | 'running' | 'complete' | 'incomplete' | 'truncated' | 'timeout' | 'cancelled' | 'error' | 'invalid'} status
  * @property {{key: string, build: import('../core/types.js').Build, evaluation: import('../core/types.js').Evaluation}[]} results
  * @property {number} elapsedMs
+ * @property {import('../core/types.js').SearchRequest} [request]  the request this search ran
  */
 
 /**
