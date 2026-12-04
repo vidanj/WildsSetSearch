@@ -180,11 +180,27 @@ describe("app code", () => {
   });
 
   test("makes no requests to absolute URLs", () => {
-    const forbidden = /https?:\/\/|\bXMLHttpRequest\b|\bWebSocket\b|\bEventSource\b|\bimportScripts\b|\bsendBeacon\b/;
+    // Two exceptions, neither ever fetched: app/version.js holds the links the
+    // About screen shows (opened by the user in a browser), and the SVG XML
+    // namespace is an identifier for createElementNS, not a resource.
+    const SVG_NAMESPACE = '"http://www.w3.org/2000/svg"';
+    const LINKS_FILE = "app/version.js";
+    const network = /\bXMLHttpRequest\b|\bWebSocket\b|\bEventSource\b|\bimportScripts\b|\bsendBeacon\b/;
+    const absolute = /https?:\/\//;
     const failures = appScripts.flatMap((f) => {
-      const match = stripComments(read(f)).match(forbidden);
+      const code = stripComments(read(f)).replaceAll(SVG_NAMESPACE, '""');
+      const match = code.match(network) ?? (f === LINKS_FILE ? null : code.match(absolute));
       return match ? [`${f}: ${match[0]}`] : [];
     });
     assert.deepEqual(failures, []);
+  });
+
+  test("absolute URLs in app/version.js are only exported link constants, never fetched", () => {
+    const code = stripComments(read("app/version.js"));
+    for (const line of code.split("\n").filter((l) => /https?:\/\//.test(l))) {
+      assert.match(line, /^export const [A-Z_]+_URL = "https:\/\/[^"]+";$/, line);
+    }
+    const users = appScripts.filter((f) => /\bfetch\s*\(/.test(stripComments(read(f))));
+    for (const f of users) assert.doesNotMatch(stripComments(read(f)), /_URL\b/, `${f} fetches and uses a link constant`);
   });
 });

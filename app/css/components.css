@@ -1,0 +1,182 @@
+/*
+  SPDX-License-Identifier: GPL-3.0-or-later
+  components.css: controls and content blocks used inside screens.
+
+  Buttons: quiet by default (seam outline), primary in ember fill with
+  slate text, danger in red ink. Segmented choices are real radio buttons
+  (keyboard and screen readers work as usual) drawn as one control; the
+  chosen segment carries the gem. Groups and fact lists are separated by
+  seams, not cards.
+
+  Design: DOCS/IMPLEMENTATION.md M3a.
+*/
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--seam);
+  border-radius: var(--radius);
+  background: var(--plate);
+  color: var(--bone);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--ash);
+}
+
+.button--primary {
+  border-color: var(--ember);
+  background: var(--ember);
+  color: var(--on-ember);
+  font-weight: 600;
+}
+
+.button--primary:hover {
+  border-color: var(--bone);
+}
+
+.button--danger {
+  color: var(--danger-ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.notice {
+  max-width: 38rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--seam);
+  border-left: 3px solid var(--ember-mark);
+  border-radius: var(--radius);
+  color: var(--bone);
+  font-size: var(--step--1);
+}
+
+/* Fields and segmented choices */
+
+.field {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--seam);
+  border-radius: var(--radius);
+  background: var(--plate);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+}
+
+.segment + .segment {
+  border-left: 1px solid var(--seam);
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.875rem;
+  color: var(--ash);
+  cursor: pointer;
+}
+
+.segment input:hover + label {
+  color: var(--bone);
+}
+
+.segment input:checked + label {
+  color: var(--bone);
+  background: var(--plate-raised);
+}
+
+.segment input:checked + label::before {
+  content: "";
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  background: var(--ember-mark);
+  transform: rotate(45deg);
+}
+
+.segment input:focus-visible + label {
+  outline: 2px solid var(--ember-mark);
+  outline-offset: -2px;
+}
+
+/* Groups and facts */
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--seam);
+}
+
+.group > p {
+  max-width: 40rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.375rem 1.5rem;
+}
+
+.facts dt {
+  color: var(--ash);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+/* About and error screens */
+
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.about-mark {
+  flex: none;
+  border-radius: 14px;
+}
+
+.error-screen {
+  margin: 0 auto;
+  padding-top: 15vh;
+}

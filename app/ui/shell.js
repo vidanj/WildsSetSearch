@@ -1,0 +1,131 @@
+// @ts-check
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * shell.js: the app frame: navigation, panes and the update banner.
+ *
+ * UI edge. Builds the frame once and swaps the screens inside it on every
+ * route change. The layout itself is CSS (css/shell.css):
+ *   - desktop (900 px and wider): a navigation rail on the left; Search and
+ *     Results share one view as two panes side by side, so the Results item
+ *     is hidden there and Search stays marked while results show;
+ *   - mobile: one pane at a time and a bottom tab bar with five items
+ *     (Search, Results, My gear, Saved, Settings); About opens from Settings.
+ * The current screen is marked with a gem, the app icon's shape, and
+ * aria-current="page". After a navigation (not the first render) focus moves
+ * to the new screen's title, so keyboard and screen-reader users land on it.
+ *
+ * Entry point: createShell(root, ctx) -> {show(route), showUpdate(apply)}
+ *
+ * Design: DOCS/PLAN.md §4 (Layout), DOCS/IMPLEMENTATION.md M3a.
+ */
+
+import { h } from "./dom.js";
+import { icon } from "./icons.js";
+import { hrefFor } from "./router.js";
+import { renderAbout } from "./screens/about.js";
+import { renderPlaceholder } from "./screens/placeholder.js";
+import { renderSettings } from "./screens/settings.js";
+
+/**
+ * What every screen gets.
+ * @typedef {object} ScreenContext
+ * @property {(key: string, params?: Record<string, string | number>) => string} t
+ * @property {string} locale
+ * @property {import('../core/userdata.js').Settings} settings
+ * @property {import('../core/types.js').GameData} data
+ * @property {any} manifest  the dataset's manifest.json
+ * @property {Promise<string | null>} cacheVersion  the offline copy's version, when known
+ * @property {boolean} storagePersistent
+ * @property {{updateSettings: (changes: Partial<import('../core/userdata.js').Settings>) => void}} actions
+ */
+
+/** @typedef {import('./router.js').Route} Route */
+
+const NAV = /** @type {const} */ ([
+  ["search", "search"],
+  ["results", "results"],
+  ["gear", "gear"],
+  ["saved", "saved"],
+  ["settings", "settings"],
+]);
+
+/**
+ * @param {ScreenContext} ctx
+ * @param {Route} route
+ * @returns {HTMLElement[]}
+ */
+function panesFor(ctx, route) {
+  switch (route) {
+    case "search":
+    case "results":
+      return [renderPlaceholder(ctx, "search"), renderPlaceholder(ctx, "results")];
+    case "gear":
+    case "saved":
+      return [renderPlaceholder(ctx, route)];
+    case "settings":
+      return [renderSettings(ctx)];
+    case "about":
+      return [renderAbout(ctx)];
+  }
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {ScreenContext} ctx
+ */
+export function createShell(root, ctx) {
+  const { t } = ctx;
+  /** @type {Map<string, HTMLElement>} */
+  const links = new Map();
+  const nav = h(
+    "nav",
+    { class: "nav", "aria-label": t("nav.label") },
+    h(
+      "ul",
+      { class: "nav-list" },
+      NAV.map(([route, glyph]) => {
+        const link = h("a", { class: "nav-link", href: hrefFor(route) }, icon(glyph), h("span", { class: "nav-label" }, t(`nav.${route}`)));
+        links.set(route, link);
+        return h("li", { class: `nav-item nav-item--${route}` }, link);
+      }),
+    ),
+  );
+  const brand = h(
+    "a",
+    { class: "brand", href: hrefFor("search") },
+    h("img", { class: "brand-mark", src: "./icons/icon-192.png", alt: "", width: "32", height: "32" }),
+    h("span", { class: "brand-name" }, t("app.title")),
+  );
+  const main = h("main", { class: "main", id: "main" });
+  const banner = h("div", { class: "banner", role: "status", hidden: true });
+  root.replaceChildren(h("div", { class: "shell" }, h("header", { class: "rail" }, brand, nav), main), banner);
+
+  let first = true;
+
+  /** @param {Route} route */
+  function show(route) {
+    const split = route === "search" || route === "results";
+    main.setAttribute("data-route", route);
+    main.setAttribute("data-layout", split ? "split" : "single");
+    main.replaceChildren(...panesFor(ctx, route));
+    for (const [name, link] of links) {
+      if (name === route) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+      // On desktop Results lives inside the Search view, so Search stays marked.
+      link.classList.toggle("is-split-active", split && name === "search");
+    }
+    if (!first) main.querySelector(`[data-pane="${route}"] .screen-title`)?.focus?.();
+    first = false;
+  }
+
+  /** @param {() => void} apply */
+  function showUpdate(apply) {
+    banner.replaceChildren(
+      h("span", {}, t("update.available")),
+      h("button", { class: "button button--primary", type: "button", onclick: apply }, t("update.reload")),
+    );
+    banner.hidden = false;
+  }
+
+  return { show, showUpdate };
+}

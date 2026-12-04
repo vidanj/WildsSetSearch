@@ -1,30 +1,70 @@
 /*
   SPDX-License-Identifier: GPL-3.0-or-later
-  base.css: reset, light/dark theme variables, the app shell and the update
-  banner. Screen-specific styles get their own files in later milestones.
-  Design: DOCS/PLAN.md §4 (UI).
+  base.css: design tokens (dark and light themes), reset and typography.
+
+  The palette comes from the app icon: slate plates, ember amber. Ember marks
+  interaction and state only (the current screen, focus, chosen options,
+  filled levels), never decoration. Surfaces are separated by 1px seams, not
+  shadows. Theme: html[data-theme="light" | "dark"] forces one; without the
+  attribute the device's preference decides.
+
+  Type: system faces only (a bundled font would be a third-party asset).
+  Bahnschrift, an engineered DIN-style face on Windows, carries the UI and,
+  narrowed, the screen titles; Android falls back to Roboto. Numbers are
+  tabular, so levels and defense line up in columns.
+
+  Design: DOCS/IMPLEMENTATION.md M3a (design plan).
 */
 
 :root {
-  color-scheme: light dark;
-  --bg: #f4f6f8;
-  --fg: #17202a;
-  --muted: #5a6572;
-  --surface: #ffffff;
-  --border: #d8dde3;
-  --accent: #a86c12;
-  --on-accent: #ffffff;
+  color-scheme: dark;
+  --iron: #121a23;
+  --plate: #1b2430;
+  --plate-raised: #232f3d;
+  --seam: #2f3c4c;
+  --ash: #95a3b3;
+  --bone: #e8ecf0;
+  --ember: #e8a93a;
+  --ember-ink: #e8a93a;
+  --ember-mark: #e8a93a;
+  --on-ember: #1b2430;
+  --danger-ink: #ff8f85;
+
+  --font-ui: "Bahnschrift", "Roboto", "Segoe UI", system-ui, sans-serif;
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --radius: 4px;
+  --rail-width: 13.5rem;
+  --bar-height: 4rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12181f;
-    --fg: #e7ecf1;
-    --muted: #98a4b0;
-    --surface: #1b2430;
-    --border: #2c3846;
-    --accent: #e8a93a;
-    --on-accent: #12181f;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --iron: #e6eaee;
+  --plate: #f6f8fa;
+  --plate-raised: #ffffff;
+  --seam: #c7d0d9;
+  --ash: #55626f;
+  --bone: #17202a;
+  --ember-ink: #8f5300;
+  --ember-mark: #c07a12;
+  --danger-ink: #b3261e;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --iron: #e6eaee;
+    --plate: #f6f8fa;
+    --plate-raised: #ffffff;
+    --seam: #c7d0d9;
+    --ash: #55626f;
+    --bone: #17202a;
+    --ember-ink: #8f5300;
+    --ember-mark: #c07a12;
+    --danger-ink: #b3261e;
   }
 }
 
@@ -38,94 +78,88 @@
   display: none !important;
 }
 
-html,
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  min-height: 100%;
-}
-
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-#app {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem calc(5rem + env(safe-area-inset-bottom));
-}
-
-h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.5rem;
-  line-height: 1.25;
-}
-
-.tagline {
-  margin: 0 0 1.5rem;
-  color: var(--muted);
-}
-
-.card {
-  padding: 1rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-}
-
-.card > p {
-  margin: 0 0 0.75rem;
-}
-
-.card > p:last-child {
-  margin-bottom: 0;
-}
-
-.meta {
-  color: var(--muted);
-  font-size: 0.875rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--iron);
+  color: var(--bone);
+  font: 400 var(--step-0) / 1.5 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 
-.badge {
-  display: inline-block;
-  padding: 0.1rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.8125rem;
+h1,
+h2,
+p,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
 }
 
-.badge.is-offline {
-  color: var(--accent);
-  border-color: var(--accent);
+img,
+svg {
+  display: block;
 }
 
-.banner {
-  position: fixed;
-  right: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  left: 1rem;
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 38rem;
-  margin: 0 auto;
-  padding: 0.75rem 1rem;
-  background: var(--fg);
-  color: var(--bg);
-  border-radius: 0.75rem;
-  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.25);
+a {
+  color: var(--ember-ink);
+  text-underline-offset: 0.18em;
 }
 
-.banner button {
-  padding: 0.4rem 0.9rem;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 0;
-  border-radius: 0.5rem;
+button,
+input,
+select {
   font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember-mark);
+  outline-offset: 2px;
+}
+
+/* A screen title is focused after navigation; that focus needs no ring. */
+.screen-title:focus {
+  outline: none;
+}
+
+.screen-title {
+  font-size: var(--step-2);
   font-weight: 600;
-  cursor: pointer;
+  font-stretch: 87.5%;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+
+.group-title {
+  font-size: var(--step-1);
+  font-weight: 600;
+  font-stretch: 87.5%;
+  line-height: 1.25;
+}
+
+.lede {
+  max-width: 38rem;
+  color: var(--bone);
+}
+
+.meta {
+  color: var(--ash);
+  font-size: var(--step--1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
