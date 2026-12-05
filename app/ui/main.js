@@ -24,6 +24,12 @@
  *      Once an install is accepted, a banner says what happens next (on a
  *      phone, Google Play may check the app first), because neither the
  *      browser nor the app shows anything until the phone is done.
+ *      Installing turns the offline copy on: an accepted install saves it,
+ *      and the installed app saves it on its own when it is missing, since
+ *      an installed app without it cannot open offline. If the person
+ *      removes it inside the installed app, that is remembered
+ *      ("offline-removed-installed") and every launch shows a warning
+ *      instead of saving it again.
  * Saving gear or saved items marks them as not yet in a backup (the export
  * reminder) and, the first time, asks the browser to keep the app's storage
  * (ui/storage.js requestPersistence). This module must not use what
@@ -42,7 +48,7 @@ import { EMPTY_SAVED, readSaved, savedToStore } from "../core/saved.js";
 import { EMPTY_GEAR, backupStateToStore, gearToStore, readBackupState, readGear } from "../core/userdata.js";
 import { SUPPORTED_LOCALES, createT, pickLocale } from "../i18n/i18n.js";
 import { loadGameData } from "./data-loader.js";
-import { createPwa } from "./pwa.js";
+import { createPwa, runningInstalled } from "./pwa.js";
 import { startRouter } from "./router.js";
 import { renderError } from "./screens/error.js";
 import { renderLoading } from "./screens/loading.js";
@@ -77,6 +83,10 @@ let followSave = false;
 let bannerStep = -1;
 /** Offer "Install app" once the browser allows it (after a save started in this visit). */
 let installOfferDue = false;
+/** The installed app's "no offline copy" warning waits for the shell to exist. */
+let installedWarningPending = false;
+/** This page runs as the installed app (checked once; it does not change while open). */
+const INSTALLED = runningInstalled();
 
 /**
  * What the screens share for the whole page visit: the search form, the
@@ -141,7 +151,16 @@ async function startOfflineOnce() {
     onInstallStarted: () => {
       installOfferDue = false;
       session.update({ installing: true });
-      if (shell && currentT) shell.showBanner(currentT("install.started"), [{ label: currentT("update.ok") }]);
+      // An installed app without the offline copy cannot open offline: save it now.
+      const state = pwa?.copy().state;
+      const savingToo = state !== "ready" && state !== "unsupported";
+      if (savingToo) {
+        storage.set("offline-choice", "yes");
+        storage.remove("offline-removed-installed");
+        followSave = false; // the install banner below stays; Settings shows the progress
+        pwa?.saveCopy();
+      }
+      if (shell && currentT) shell.showBanner(currentT(savingToo ? "install.startedWithOffline" : "install.started"), [{ label: currentT("update.ok") }]);
     },
   });
   session.update({ offline: pwa.copy() });
@@ -150,6 +169,14 @@ async function startOfflineOnce() {
   if (await pwa.hasCopy()) {
     if (choice !== "yes") storage.set("offline-choice", "yes");
     pwa.saveCopy();
+  } else if (INSTALLED) {
+    if (storage.get("offline-removed-installed")) {
+      installedWarningPending = true;
+      showInstalledWarning();
+    } else {
+      // Installed means the person wants the app on this device: save the copy without asking.
+      saveOffline();
+    }
   } else if (choice === "yes") {
     // Agreed before, but the copy is gone (the browser cleared it, or a save failed): save it again.
     pwa.saveCopy();
@@ -182,8 +209,17 @@ async function showOffer() {
   ]);
 }
 
+/** Shown at every launch of the installed app while its offline copy was removed. */
+function showInstalledWarning() {
+  if (!installedWarningPending || !shell || !currentT) return;
+  installedWarningPending = false;
+  const t = currentT;
+  shell.showBanner(t("offline.installedOff"), [{ label: t("offline.dismiss") }, { label: t("offline.save"), primary: true, onClick: saveOffline }]);
+}
+
 function saveOffline() {
   storage.set("offline-choice", "yes");
+  storage.remove("offline-removed-installed");
   followSave = true;
   bannerStep = -1;
   pwa?.saveCopy();
@@ -222,6 +258,7 @@ function installApp() {
 
 async function removeOffline() {
   storage.set("offline-choice", "no");
+  if (INSTALLED) storage.set("offline-removed-installed", true);
   await pwa?.removeCopy();
 }
 
@@ -355,6 +392,7 @@ async function boot(override = null) {
   stopRouter?.();
   stopRouter = startRouter((route) => shell?.show(route));
   showOffer();
+  showInstalledWarning();
 }
 
 /** @param {unknown} error */

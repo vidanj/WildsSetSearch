@@ -23,6 +23,7 @@
 
 import { APP_VERSION, LICENSE_URL, SOURCE_URL } from "../../version.js";
 import { h } from "../dom.js";
+import { runningInstalled } from "../pwa.js";
 import { bindToStore } from "../store.js";
 
 /** @param {string} href @param {string} label */
@@ -34,7 +35,7 @@ export function renderAbout(ctx) {
   const source = manifest?.sources?.find((/** @type {any} */ s) => s.role === "primary");
   const date = source?.committedAt ? new Intl.DateTimeFormat(ctx.locale, { dateStyle: "long" }).format(new Date(source.committedAt)) : "";
 
-  const installed = typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches;
+  const installed = runningInstalled();
   const installAction = h("p", {});
   const renderInstall = () => {
     const { canInstall, installing } = session.get();

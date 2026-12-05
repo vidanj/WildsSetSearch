@@ -45,9 +45,10 @@
  * Paths are relative ("./sw.js", scope "./") so the app works under the
  * GitHub Pages subpath /WildsSetSearch/.
  *
- * Entry point:
+ * Entry points:
  *   createPwa({onCopy, onUpdateReady, onInstallable, onInstallStarted})
  *     -> {hasCopy(), saveCopy(), removeCopy(), install(), copy()}
+ *   runningInstalled() -> boolean   the page runs as the installed app (its own window)
  *
  * Design: DOCS/PLAN.md §5 (PWA delivery and releases), DOCS/IMPLEMENTATION.md M0, M4a, M4c.
  */
@@ -69,6 +70,11 @@
  */
 
 const CACHE_PREFIX = "wss-";
+
+/** Whether this page runs as the installed app (display: standalone), not in a browser tab. */
+export function runningInstalled() {
+  return typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches;
+}
 
 /**
  * The install event can fire early in the page's life, before createPwa runs

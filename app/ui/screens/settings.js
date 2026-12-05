@@ -9,10 +9,12 @@
  * copy holds, the app version, the offline copy (its state as it changes:
  * off, saving n of N, saved with its version, failed, or not possible in
  * this browser; with Save, Remove and, when the browser allows it, Install
- * app, which turns into "Installing…" once accepted), whether the browser
- * keeps the app's storage, the last search's timing (to measure speed on a
- * phone without developer tools), and the way to About. Choices apply at
- * once through ctx.actions and are saved on the device (ui/storage.js).
+ * app, which turns into "Installing…" once accepted; in the installed app,
+ * removing the copy warns that the app then needs the internet to open, and
+ * a notice says so while it is off), whether the browser keeps the app's
+ * storage, the last search's timing (to measure speed on a phone without
+ * developer tools), and the way to About. Choices apply at once through
+ * ctx.actions and are saved on the device (ui/storage.js).
  * Language names are always shown in their own language, so a person can
  * find theirs whatever the current language is.
  *
@@ -26,6 +28,7 @@ import { APP_VERSION } from "../../version.js";
 import { renderBackupPanel } from "../components/backup-panel.js";
 import { segmented } from "../components/controls.js";
 import { h } from "../dom.js";
+import { runningInstalled } from "../pwa.js";
 import { hrefFor } from "../router.js";
 import { bindToStore } from "../store.js";
 
@@ -37,6 +40,8 @@ export function renderSettings(ctx) {
 
   const offline = h("dd");
   const offlineActions = h("p", { class: "actions" });
+  const installed = runningInstalled();
+  const offlineWarning = h("p", { class: "notice", hidden: true }, t("settings.offlineInstalledOff"));
   let offlineKey = "";
   const offlineText = () => {
     const copy = session.get().offline;
@@ -67,7 +72,7 @@ export function renderSettings(ctx) {
     }
     if (copy.state === "ready") {
       const remove = () => {
-        if (confirm(t("settings.offlineRemoveConfirm"))) ctx.actions.removeOffline();
+        if (confirm(t(installed ? "settings.offlineRemoveConfirmInstalled" : "settings.offlineRemoveConfirm"))) ctx.actions.removeOffline();
       };
       buttons.push(h("button", { type: "button", class: "button button--danger", onclick: remove }, t("settings.offlineRemove")));
     }
@@ -75,6 +80,7 @@ export function renderSettings(ctx) {
     else if (canInstall) buttons.push(h("button", { type: "button", class: "button button--primary", onclick: ctx.actions.installApp }, t("install.button")));
     offlineActions.replaceChildren(...buttons);
     offlineActions.hidden = buttons.length === 0;
+    offlineWarning.hidden = !(installed && (copy.state === "off" || copy.state === "failed"));
   };
 
   const kept = h("dd");
@@ -154,6 +160,7 @@ export function renderSettings(ctx) {
         h("dt", {}, t("settings.lastSearch")),
         lastSearch,
       ),
+      offlineWarning,
       offlineActions,
       h("p", {}, h("a", { class: "button", href: hrefFor("about") }, t("settings.aboutLink"))),
     ),
