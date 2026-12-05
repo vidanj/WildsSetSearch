@@ -456,8 +456,8 @@
 @media (max-width: 899.98px) {
   .search-actions {
     bottom: calc(var(--bar-height) + env(safe-area-inset-bottom));
-    margin: 0 -1rem -2rem;
-    padding: 0.75rem 1rem;
+    margin: 0 calc(-1 * var(--pad-right, 1rem)) -2rem calc(-1 * var(--pad-left, 1rem));
+    padding: 0.75rem var(--pad-right, 1rem) 0.75rem var(--pad-left, 1rem);
   }
 }
 
@@ -873,4 +873,64 @@
   padding-left: 0.75rem;
   border-left: 3px solid var(--ember-mark);
   font-size: var(--step--1);
+}
+
+/*
+  Narrow phones (M4c). Rows that put a name beside several controls stack
+  instead, so the name never gets squeezed to a sliver: a chosen skill puts
+  its gems (up to 7) on a second line under the name and the remove button;
+  talisman and saved-search rows put their buttons under the name. The
+  "Choose pieces" rule picker gets narrower, and wrapped segment buttons
+  fill their rows evenly.
+*/
+
+@media (max-width: 599.98px) {
+  .chosen-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name remove"
+      "gems gems";
+    row-gap: 0.25rem;
+  }
+
+  .chosen-row > .chosen-name {
+    grid-area: name;
+  }
+
+  .chosen-row > .gems {
+    grid-area: gems;
+  }
+
+  .chosen-row > .icon-button {
+    grid-area: remove;
+  }
+
+  .gear-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  .piece-row {
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+  }
+
+  /* Every segment draws its left and top seam; the frame clips the ones on
+     its edges, so wrapped rows get dividers without doubled lines. (The
+     focus ring is drawn inside the label, so nothing visible is clipped.) */
+  .segmented {
+    display: flex;
+    overflow: hidden;
+  }
+
+  .segment,
+  .segment + .segment {
+    flex: 1 1 auto;
+    margin: -1px 0 0 -1px;
+    border-top: 1px solid var(--seam);
+    border-left: 1px solid var(--seam);
+  }
+
+  .segment label {
+    justify-content: center;
+  }
 }

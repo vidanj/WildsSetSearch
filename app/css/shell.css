@@ -142,7 +142,7 @@
     inset: auto 0 0 0;
     z-index: 10;
     height: auto;
-    padding: 0 0.25rem env(safe-area-inset-bottom);
+    padding: 0 calc(0.25rem + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(0.25rem + env(safe-area-inset-left));
     border-right: 0;
     border-top: 1px solid var(--seam);
   }
@@ -199,8 +199,14 @@
     content: none;
   }
 
+  /* Side padding clears a notch or rounded corner in landscape (viewport-fit=cover). */
+  .main {
+    --pad-left: calc(1rem + env(safe-area-inset-left));
+    --pad-right: calc(1rem + env(safe-area-inset-right));
+  }
+
   .pane {
-    padding: 1.25rem 1rem 2rem;
+    padding: 1.25rem var(--pad-right) 2rem var(--pad-left);
   }
 
   .main[data-layout="split"] {
@@ -231,19 +237,41 @@
 
 @media (max-width: 899.98px) {
   .banner {
-    left: 0.75rem;
-    right: 0.75rem;
+    left: calc(0.75rem + env(safe-area-inset-left));
+    right: calc(0.75rem + env(safe-area-inset-right));
     bottom: calc(var(--bar-height) + 0.75rem + env(safe-area-inset-bottom));
     max-width: none;
   }
 }
 
-/* Update banner actions (M4a): Later and Reload side by side */
+/*
+  Banner text and buttons (M4a, M4c). They share one row when they fit;
+  otherwise the text takes the full width and the buttons drop below it,
+  right-aligned, wrapping again if they are still too wide (a long label
+  such as "Guardar para usar sin conexión" on a phone).
+*/
+
+.banner {
+  flex-wrap: wrap;
+}
+
+.banner > span:first-child {
+  flex: 1 1 14rem;
+}
 
 .banner-actions {
   display: flex;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* The narrowest phones: tab labels a little smaller, so "Resultados" still fits. */
+@media (max-width: 359.98px) {
+  .nav-link {
+    font-size: 0.6875rem;
+  }
 }
 
 /*
