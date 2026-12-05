@@ -1,7 +1,7 @@
 {
   "id": "wilds-set-search",
   "name": "Wilds Set Search",
-  "short_name": "Set Search",
+  "short_name": "Wilds SS",
   "description": "Offline armor set search for Monster Hunter Wilds.",
   "lang": "en",
   "start_url": "./",
