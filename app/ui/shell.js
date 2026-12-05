@@ -24,8 +24,8 @@ import { icon } from "./icons.js";
 import { hrefFor } from "./router.js";
 import { renderAbout } from "./screens/about.js";
 import { renderGear } from "./screens/gear.js";
-import { renderPlaceholder } from "./screens/placeholder.js";
 import { renderResults } from "./screens/results.js";
+import { renderSaved } from "./screens/saved.js";
 import { renderSearch } from "./screens/search.js";
 import { renderSettings } from "./screens/settings.js";
 
@@ -41,7 +41,7 @@ import { renderSettings } from "./screens/settings.js";
  * @property {any} names  the active locale's names document
  * @property {any[]} otherNames  the other locales' names documents (search matches them too)
  * @property {any} manifest  the dataset's manifest.json
- * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState, more: {status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}, view: {sort: string}, gear: Gear, gearSkipped: number}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
+ * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState, more: {status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}, view: {sort: string}, gear: Gear, gearSkipped: number, saved: import('../core/saved.js').Saved, savedSkipped: number}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
  * @property {() => Gear} gear  what My gear holds now
  * @property {Promise<string | null>} cacheVersion  the offline copy's version, when known
  * @property {boolean} storagePersistent
@@ -52,6 +52,7 @@ import { renderSettings } from "./screens/settings.js";
  *   cancelSearch: () => void,
  *   findMoreSkills: () => void,
  *   setGear: (gear: Gear) => boolean,  false when it could not be saved on this device
+ *   setSaved: (saved: import('../core/saved.js').Saved) => boolean,  false when it could not be saved on this device
  * }} actions
  */
 
@@ -78,7 +79,7 @@ function panesFor(ctx, route) {
     case "gear":
       return [renderGear(ctx)];
     case "saved":
-      return [renderPlaceholder(ctx, route)];
+      return [renderSaved(ctx)];
     case "settings":
       return [renderSettings(ctx)];
     case "about":

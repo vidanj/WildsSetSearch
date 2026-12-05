@@ -9,19 +9,20 @@
  *   2. pick the language (saved choice, or the device's) and load its strings;
  *   3. load and validate the game data (ui/data-loader.js); on failure show
  *      the error screen instead of the app;
- *   4. restore the saved search form and My gear (both checked against the
- *      current data, once per page load), start the solver client, build
- *      the shell and start the router;
+ *   4. restore the saved search form, My gear and the saved searches and
+ *      sets (all checked against the current data, once per page load),
+ *      start the solver client, build the shell and start the router;
  *   5. start the service worker update flow (once per page load).
  * Changing the language in Settings runs steps 2-4 again in place (the
  * names of skills and armor change with it); changing the theme only
  * switches the theme attribute. Holds no game rules and no user-visible
  * text: every string comes from i18n.
  *
- * Design: DOCS/PLAN.md §4 (UI), §5 (PWA), DOCS/IMPLEMENTATION.md M3a.
+ * Design: DOCS/PLAN.md §4 (UI), §5 (PWA), DOCS/IMPLEMENTATION.md M3a, M3d, M3e.
  */
 
 import { DEFAULT_FORM, formToStore, normalizeForm } from "../core/request-form.js";
+import { EMPTY_SAVED, readSaved, savedToStore } from "../core/saved.js";
 import { EMPTY_GEAR, gearToStore, readGear } from "../core/userdata.js";
 import { SUPPORTED_LOCALES, createT, pickLocale } from "../i18n/i18n.js";
 import { loadGameData } from "./data-loader.js";
@@ -48,9 +49,9 @@ let solver = null;
 
 /**
  * What the screens share for the whole page visit: the search form, the
- * current search and My gear (with how many saved gear items the current
- * data could not read). It outlives a language switch (which rebuilds the
- * screens).
+ * current search, My gear and the saved searches and sets (each with how
+ * many stored items the current data could not read). It outlives a
+ * language switch (which rebuilds the screens).
  */
 const session = createStore({
   form: /** @type {import('../core/request-form.js').SearchForm} */ (structuredClone(DEFAULT_FORM)),
@@ -59,6 +60,8 @@ const session = createStore({
   view: { sort: "defense-max" },
   gear: /** @type {import('./shell.js').Gear} */ (EMPTY_GEAR),
   gearSkipped: 0,
+  saved: /** @type {import('../core/saved.js').Saved} */ (EMPTY_SAVED),
+  savedSkipped: 0,
 });
 let restored = false;
 
@@ -117,7 +120,14 @@ async function boot(override = null) {
 
   if (!restored) {
     const storedGear = readGear(storage.get("gear"), loaded.data);
-    session.update({ form: normalizeForm(storage.get("search-form"), loaded.data).form, gear: storedGear.gear, gearSkipped: storedGear.skipped });
+    const storedSaved = readSaved(storage.get("saved"), loaded.data);
+    session.update({
+      form: normalizeForm(storage.get("search-form"), loaded.data).form,
+      gear: storedGear.gear,
+      gearSkipped: storedGear.skipped,
+      saved: storedSaved.saved,
+      savedSkipped: storedSaved.skipped,
+    });
     restored = true;
   }
   solver?.dispose();
@@ -160,6 +170,11 @@ async function boot(override = null) {
         const ok = storage.set("gear", gearToStore(next));
         // Once saved, items the data could not read are gone from storage too.
         session.update(ok ? { gear: next, gearSkipped: 0 } : { gear: next });
+        return ok;
+      },
+      setSaved(next) {
+        const ok = storage.set("saved", savedToStore(next));
+        session.update(ok ? { saved: next, savedSkipped: 0 } : { saved: next });
         return ok;
       },
     },

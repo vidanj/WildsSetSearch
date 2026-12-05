@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * userdata.test.js: saved settings are read safely, whatever was stored.
+ * userdata.test.js: saved settings and gear, and backup files, are read safely, whatever was stored.
  *
  * Run: node --test
- * Design: DOCS/PLAN.md §4 (Storage), DOCS/IMPLEMENTATION.md M3a.
+ * Design: DOCS/PLAN.md §4 (Storage), DOCS/IMPLEMENTATION.md M3a, M3d, M3e.
  */
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import { DEFAULT_FORM } from "../app/core/request-form.js";
+import { readSaved } from "../app/core/saved.js";
 import {
   BACKUP_FORMAT,
+  BACKUP_VERSION,
   DEFAULT_SETTINGS,
   gearToStore,
   makeBackup,
@@ -73,14 +76,40 @@ describe("readGear", () => {
 
 describe("backups", () => {
   const { gear } = readGear({ talismans: [GOOD], decorations: { "attack-jewel": 2 } }, data);
-  const backup = makeBackup({ gear, appVersion: "0.1.0", gameVersion: "1.041", exportedAt: "2026-12-04" });
+  const form = { ...structuredClone(DEFAULT_FORM), skills: { attack: 3 } };
+  const build = {
+    weapon: { slots: [3], skills: [["edge", 1]] },
+    armor: { head: "cap", chest: "coat", arms: "cuffs", waist: "belt", legs: "boots" },
+    talisman: { user: { skills: [["attack", 2]], armorSlots: [1], weaponSlots: [] } },
+    decorations: {},
+  };
+  const { saved } = readSaved({ searches: [{ id: "s1", name: "Attack", form }], sets: [{ id: "b1", name: "Set", form, build }] }, data);
+  const backup = makeBackup({ gear, saved, appVersion: "0.1.0", gameVersion: "1.041", exportedAt: "2026-12-05" });
 
-  test("export then import gives the same gear", () => {
+  test("export then import gives the same gear and saved items", () => {
     assert.equal(backup.format, BACKUP_FORMAT);
+    assert.equal(backup.version, BACKUP_VERSION);
     const read = readBackup(JSON.stringify(backup), data);
     assert.ok(read.ok);
     assert.deepEqual(read.gear, gear);
+    assert.deepEqual(read.saved, saved);
+    assert.equal(saved.sets.length, 1);
     assert.equal(read.skipped, 0);
+  });
+
+  test("a version 1 file (gear only) imports gear and leaves saved items alone", () => {
+    const v1 = { format: BACKUP_FORMAT, version: 1, app: "0.1.0", gameVersion: "1.041", exportedAt: "2026-12-04", gear: backup.gear };
+    const read = readBackup(JSON.stringify(v1), data);
+    assert.ok(read.ok);
+    assert.deepEqual(read.gear, gear);
+    assert.equal(read.saved, null);
+  });
+
+  test("skipped counts both parts", () => {
+    const messy = { ...backup, gear: { ...backup.gear, decorations: { ghost: 1 } }, saved: { searches: ["junk"], sets: [] } };
+    const read = readBackup(JSON.stringify(messy), data);
+    assert.ok(read.ok);
+    assert.equal(read.skipped, 2);
   });
 
   test("refuses files that are not backups, or are from a newer app", () => {

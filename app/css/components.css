@@ -801,3 +801,23 @@
 .deco-row.is-enough .input--count {
   border-color: var(--ember-mark);
 }
+
+/* Saved (M3e): named set rows, save buttons, the name dialog */
+
+.result-title {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+.result-detail > .actions {
+  grid-column: 1 / -1;
+}
+
+.search-actions .meta:empty {
+  display: none;
+}
+
+.dialog--small {
+  width: min(28rem, calc(100vw - 2rem));
+}

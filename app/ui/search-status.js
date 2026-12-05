@@ -20,6 +20,7 @@ import { plural } from "../i18n/i18n.js";
  * @property {{key: string, build: import('../core/types.js').Build, evaluation: import('../core/types.js').Evaluation}[]} results
  * @property {number} elapsedMs
  * @property {import('../core/types.js').SearchRequest} [request]  the request this search ran
+ * @property {import('../core/request-form.js').SearchForm} [form]  the form it ran with (saved with a set)
  */
 
 /**

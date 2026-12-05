@@ -5,7 +5,9 @@
  *
  * UI edge. The current search's status (search-status.js), a sort picker
  * (core/sort.js), the sets as rows (components/result-row.js), and "Add
- * more skills" (components/more-skills.js).
+ * more skills" (components/more-skills.js). Each set's detail has "Save
+ * set", which asks for a name (components/name-dialog.js) and saves the set
+ * with the form its search ran with (core/saved.js), for the Saved screen.
  *
  * The list grows 50 rows at a time: a "Show more" button at its end, which
  * also loads the next rows by itself as it scrolls into view
@@ -16,14 +18,17 @@
  *
  * Entry point: renderResults(ctx) -> HTMLElement (a pane)
  *
- * Design: DOCS/PLAN.md §4 (Results), DOCS/IMPLEMENTATION.md M3c.
+ * Design: DOCS/PLAN.md §4 (Results, Saved), DOCS/IMPLEMENTATION.md M3c, M3e.
  */
 
+import { nextId } from "../../core/saved.js";
 import { SORT_KEYS, sortResults } from "../../core/sort.js";
 import { plural } from "../../i18n/i18n.js";
 import { selectField } from "../components/controls.js";
 import { renderMoreSkills } from "../components/more-skills.js";
+import { openNameDialog } from "../components/name-dialog.js";
 import { renderResultRow } from "../components/result-row.js";
+import { describeSearch } from "../describe.js";
 import { h } from "../dom.js";
 import { statusText } from "../search-status.js";
 import { bindToStore } from "../store.js";
@@ -68,6 +73,37 @@ export function renderResults(ctx) {
     )
   );
 
+  /**
+   * The "Save set" button for one set; once saved it becomes a short status.
+   * @param {import('../../core/sort.js').CheckedResult} result
+   */
+  const saveSetButton = (result) => {
+    const button = h(
+      "button",
+      {
+        type: "button",
+        class: "button",
+        onclick: () => {
+          const form = structuredClone(session.get().search.form ?? session.get().form);
+          const suggested = describeSearch(form, ctx);
+          openNameDialog(ctx, {
+            title: t("saved.saveSetTitle"),
+            value: suggested,
+            fallback: suggested,
+            onSave: (name) => {
+              const saved = session.get().saved;
+              const set = { id: nextId(saved.sets, "b"), name, form, build: structuredClone(result.build) };
+              const ok = ctx.actions.setSaved({ ...saved, sets: [...saved.sets, set] });
+              button.replaceWith(h("span", { class: "meta", role: "status" }, ok ? t("result.savedAs", { name }) : t("saved.notSaved")));
+            },
+          });
+        },
+      },
+      t("result.saveSet"),
+    );
+    return button;
+  };
+
   /** @type {import('../../core/sort.js').CheckedResult[]} */
   let sorted = [];
   /** @param {boolean} append */
@@ -80,6 +116,7 @@ export function renderResults(ctx) {
         expanded: opened.has(result.key),
         index: start + i,
         onToggle: (open) => (open ? opened.add(result.key) : opened.delete(result.key)),
+        detailActions: [saveSetButton(result)],
       }),
     );
     if (append) list.append(...rows);

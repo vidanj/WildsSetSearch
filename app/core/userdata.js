@@ -14,19 +14,22 @@
  *   - settings: language ("auto" follows the device) and theme;
  *   - My gear: owned talismans (checked against the talisman limits,
  *     core/user-gear.js) and owned decoration counts;
- *   - backup files for export/import: {"format": "wss-backup", "version": 1,
- *     "app", "gameVersion", "exportedAt", "gear"}. A file from a newer app
- *     version is refused rather than half-read.
- * Saved searches join in M3e.
+ *   - backup files for export/import: {"format": "wss-backup", "version": 2,
+ *     "app", "gameVersion", "exportedAt", "gear", "saved"}, where saved holds
+ *     the saved searches and sets (core/saved.js). A version 1 file (gear
+ *     only, from M3d) still imports: it replaces gear and leaves saved items
+ *     alone. A file from a newer app version is refused rather than
+ *     half-read, so an older copy of the app never drops part of a backup.
  *
  * Entry points:
  *   readSettings(stored) -> {settings, issues, writable};  settingsToStore(settings)
  *   readGear(stored, data) -> {gear, skipped};  gearToStore(gear);  nextTalismanId(talismans)
- *   makeBackup({gear, appVersion, gameVersion, exportedAt});  readBackup(text, data)
+ *   makeBackup({gear, saved, appVersion, gameVersion, exportedAt});  readBackup(text, data)
  *
- * Design: DOCS/PLAN.md §4 (Storage, My gear), DOCS/IMPLEMENTATION.md M3a, M3d.
+ * Design: DOCS/PLAN.md §4 (Storage, My gear, Saved), DOCS/IMPLEMENTATION.md M3a, M3d, M3e.
  */
 
+import { nextId, readSaved } from "./saved.js";
 import { validateTalisman } from "./user-gear.js";
 
 /** @typedef {import('./types.js').Issue} Issue */
@@ -182,27 +185,22 @@ export function gearToStore(gear) {
  * @param {readonly {id: string}[]} talismans
  */
 export function nextTalismanId(talismans) {
-  let highest = 0;
-  for (const { id } of talismans) {
-    const match = /^t(\d+)$/.exec(id);
-    if (match) highest = Math.max(highest, Number(match[1]));
-  }
-  return `t${highest + 1}`;
+  return nextId(talismans, "t");
 }
 
 // -- Backup files (export / import) -----------------------------------------
 
 export const BACKUP_FORMAT = "wss-backup";
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 
 /** Codes readBackup can fail with (user-facing: err.<code>). */
 export const BACKUP_CODES = Object.freeze(["backup-not-json", "backup-wrong-format", "backup-newer"]);
 
 /**
  * The backup document. `exportedAt` comes from the caller (core has no clock).
- * @param {{gear: Gear, appVersion: string, gameVersion: string, exportedAt: string}} parts
+ * @param {{gear: Gear, saved: import('./saved.js').Saved, appVersion: string, gameVersion: string, exportedAt: string}} parts
  */
-export function makeBackup({ gear, appVersion, gameVersion, exportedAt }) {
+export function makeBackup({ gear, saved, appVersion, gameVersion, exportedAt }) {
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -210,14 +208,17 @@ export function makeBackup({ gear, appVersion, gameVersion, exportedAt }) {
     gameVersion,
     exportedAt,
     gear: { talismans: gear.talismans, decorations: gear.decorations },
+    saved: { searches: saved.searches, sets: saved.sets },
   };
 }
 
 /**
- * Reads a backup file's text.
+ * Reads a backup file's text. `saved` is null for a version 1 file, which
+ * has no saved items (keep the current ones); `skipped` counts what was left
+ * out of both parts.
  * @param {string} text
  * @param {import('./types.js').GameData} data
- * @returns {{ok: true, gear: Gear, skipped: number} | {ok: false, code: string}}
+ * @returns {{ok: true, gear: Gear, saved: import('./saved.js').Saved | null, skipped: number} | {ok: false, code: string}}
  */
 export function readBackup(text, data) {
   let parsed;
@@ -230,5 +231,8 @@ export function readBackup(text, data) {
     return { ok: false, code: "backup-wrong-format" };
   }
   if (parsed.version > BACKUP_VERSION) return { ok: false, code: "backup-newer" };
-  return { ok: true, ...readGear(parsed.gear, data) };
+  const gear = readGear(parsed.gear, data);
+  if (parsed.version < 2) return { ok: true, gear: gear.gear, saved: null, skipped: gear.skipped };
+  const saved = readSaved(parsed.saved, data);
+  return { ok: true, gear: gear.gear, saved: saved.saved, skipped: gear.skipped + saved.skipped };
 }

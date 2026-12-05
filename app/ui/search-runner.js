@@ -40,22 +40,23 @@ export function createSearchRunner({ data, solver, session, gear }) {
 
   async function run() {
     const id = ++current;
-    const request = formToRequest(session.get().form, data, gear());
+    const form = session.get().form;
+    const request = formToRequest(form, data, gear());
     const started = performance.now();
     /** @type {import('./search-status.js').SearchState['results']} */
     let results = [];
-    session.update({ search: { status: "running", results, elapsedMs: 0, request }, more: IDLE_MORE });
+    session.update({ search: { status: "running", results, elapsedMs: 0, request, form }, more: IDLE_MORE });
     const summary = await solver.search(request, {
       cap: RESULT_CAP,
       timeLimitMs: TIME_LIMIT_MS,
       onResults(batch) {
         if (id !== current) return;
         results = results.concat(batch);
-        session.update({ search: { status: "running", results, elapsedMs: performance.now() - started, request } });
+        session.update({ search: { status: "running", results, elapsedMs: performance.now() - started, request, form } });
       },
     });
     if (id !== current) return;
-    session.update({ search: { status: summary.status, results: summary.results, elapsedMs: performance.now() - started, request } });
+    session.update({ search: { status: summary.status, results: summary.results, elapsedMs: performance.now() - started, request, form } });
   }
 
   async function moreSkills() {

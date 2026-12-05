@@ -8,19 +8,24 @@
  * rarity, and piece rules (components/piece-rules.js). Every change goes
  * through ctx.actions.setForm (saved on the device). A sticky action bar
  * holds "Search sets" (disabled until a skill is chosen), Cancel while a
- * search runs, and the live status (search-status.js). On narrow screens a
- * new search opens the Results tab, where the sets appear.
+ * search runs, "Save search" (asks for a name, components/name-dialog.js,
+ * and keeps the form for the Saved screen), and the live status
+ * (search-status.js). On narrow screens a new search opens the Results
+ * tab, where the sets appear.
  *
  * Entry point: renderSearch(ctx) -> HTMLElement (a pane)
  *
- * Design: DOCS/PLAN.md §4 (Search screen), DOCS/IMPLEMENTATION.md M3b.
+ * Design: DOCS/PLAN.md §4 (Search screen, Saved), DOCS/IMPLEMENTATION.md M3b, M3e.
  */
 
+import { nextId } from "../../core/saved.js";
 import { plural } from "../../i18n/i18n.js";
 import { segmented, selectField } from "../components/controls.js";
+import { openNameDialog } from "../components/name-dialog.js";
 import { countRules, openPieceRules } from "../components/piece-rules.js";
 import { renderSkillPicker } from "../components/skill-picker.js";
 import { renderWeaponPanel } from "../components/weapon-panel.js";
+import { describeSearch } from "../describe.js";
 import { h } from "../dom.js";
 import { hrefFor } from "../router.js";
 import { statusText } from "../search-status.js";
@@ -103,6 +108,35 @@ export function renderSearch(ctx) {
     )
   );
   const cancelButton = h("button", { type: "button", class: "button", hidden: true, onclick: () => ctx.actions.cancelSearch() }, t("search.cancel"));
+  const saveStatus = h("p", { class: "meta", role: "status" });
+  const saveButton = /** @type {HTMLButtonElement} */ (
+    h(
+      "button",
+      {
+        type: "button",
+        class: "button",
+        onclick: () => {
+          const snapshot = structuredClone(form());
+          const suggested = describeSearch(snapshot, ctx);
+          openNameDialog(ctx, {
+            title: t("saved.saveSearchTitle"),
+            value: suggested,
+            fallback: suggested,
+            onSave: (name) => {
+              const saved = session.get().saved;
+              const search = { id: nextId(saved.searches, "s"), name, form: snapshot };
+              const ok = ctx.actions.setSaved({ ...saved, searches: [...saved.searches, search] });
+              saveStatus.textContent = ok ? t("search.savedAs", { name }) : t("saved.notSaved");
+              savedForm = form();
+            },
+          });
+        },
+      },
+      t("search.saveSearch"),
+    )
+  );
+  /** The form the save message is about; any edit clears the message. */
+  let savedForm = form();
   const status = h("p", { class: "status", role: "status" });
 
   const pane = h(
@@ -119,7 +153,7 @@ export function renderSearch(ctx) {
       h("div", { class: "field-row" }, rarityMin.field, rarityMax.field),
       h("p", {}, rulesButton),
     ),
-    h("div", { class: "search-actions" }, h("div", { class: "actions" }, runButton, cancelButton), status),
+    h("div", { class: "search-actions" }, h("div", { class: "actions" }, runButton, cancelButton, saveButton), status, saveStatus),
   );
 
   const refresh = () => {
@@ -127,7 +161,12 @@ export function renderSearch(ctx) {
     const hasSkills = Object.keys(state.form.skills).length > 0;
     const running = state.search.status === "running";
     runButton.disabled = !hasSkills;
+    saveButton.disabled = !hasSkills;
     cancelButton.hidden = !running;
+    if (state.form !== savedForm) {
+      savedForm = state.form;
+      saveStatus.textContent = "";
+    }
     status.textContent = hasSkills || state.search.status !== "idle" ? statusText(t, locale, state.search) : t("search.needSkill");
     const rules = countRules(state.form.filters);
     rulesButton.textContent = rules ? t("search.choosePiecesWith", { rules: plural(t, locale, "pieces.rules", rules) }) : t("search.choosePieces");

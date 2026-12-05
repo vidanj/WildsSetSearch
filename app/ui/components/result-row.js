@@ -17,9 +17,14 @@
  * Everything shown comes from the result's evaluateBuild check, so the row
  * never shows numbers the independent check did not produce.
  *
- * Entry point: renderResultRow(ctx, result, {sortKey, requested, expanded, onToggle}) -> HTMLElement
+ * Optional extras let the Saved screen use the same row: a title (the
+ * saved name), a notice (a warning), buttons always shown under the stats
+ * (`actions`), and buttons at the end of the detail (`detailActions`, used
+ * by Results for "Save set").
  *
- * Design: DOCS/PLAN.md §3.6, §4 (Results), DOCS/IMPLEMENTATION.md M3c.
+ * Entry point: renderResultRow(ctx, result, {sortKey, requested, expanded, onToggle, index, ...extras}) -> HTMLElement
+ *
+ * Design: DOCS/PLAN.md §3.6, §4 (Results, Saved), DOCS/IMPLEMENTATION.md M3c, M3e.
  */
 
 import { plural } from "../../i18n/i18n.js";
@@ -33,9 +38,12 @@ const SOURCE_ORDER = ["weapon", "talismanWeapon", "head", "chest", "arms", "wais
 /**
  * @param {import('../shell.js').ScreenContext} ctx
  * @param {import('../../core/sort.js').CheckedResult} result
- * @param {{sortKey: import('../../core/sort.js').SortKey, requested: Record<string, number>, expanded: boolean, onToggle: (open: boolean) => void, index: number}} options
+ * @param {{
+ *   sortKey: import('../../core/sort.js').SortKey, requested: Record<string, number>, expanded: boolean, onToggle: (open: boolean) => void, index: number,
+ *   title?: string, notice?: HTMLElement | null, actions?: HTMLElement[], detailActions?: HTMLElement[],
+ * }} options
  */
-export function renderResultRow(ctx, result, { sortKey, requested, expanded, onToggle, index }) {
+export function renderResultRow(ctx, result, { sortKey, requested, expanded, onToggle, index, title, notice = null, actions = [], detailActions = [] }) {
   const { t, locale, data, names } = ctx;
   const number = new Intl.NumberFormat(locale);
   const signed = new Intl.NumberFormat(locale, { signDisplay: "exceptZero" });
@@ -84,7 +92,7 @@ export function renderResultRow(ctx, result, { sortKey, requested, expanded, onT
   let built = false;
   const open = (/** @type {boolean} */ show) => {
     if (show && !built) {
-      detail.replaceChildren(...renderDetail(ctx, result, requested));
+      detail.replaceChildren(...renderDetail(ctx, result, requested), ...(detailActions.length ? [h("div", { class: "actions" }, detailActions)] : []));
       built = true;
     }
     detail.hidden = !show;
@@ -97,7 +105,16 @@ export function renderResultRow(ctx, result, { sortKey, requested, expanded, onT
   });
   if (expanded) open(true);
 
-  return h("li", { class: "result" }, h("div", { class: "result-head" }, pieces, toggle), stats, detail);
+  return h(
+    "li",
+    { class: "result" },
+    title ? h("h3", { class: "result-title" }, title) : null,
+    notice,
+    h("div", { class: "result-head" }, pieces, toggle),
+    stats,
+    actions.length ? h("div", { class: "actions" }, actions) : null,
+    detail,
+  );
 }
 
 /**

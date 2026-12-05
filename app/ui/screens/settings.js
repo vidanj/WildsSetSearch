@@ -4,18 +4,21 @@
  * settings.js: the Settings screen.
  *
  * UI edge. Language (follow the device, English, Latin American Spanish),
- * theme (follow the device, light, dark), what game data this copy holds,
- * the app and offline-copy versions, and the way to About. Choices apply at
- * once through ctx.actions and are saved on the device (ui/storage.js).
+ * theme (follow the device, light, dark), Backup (export and import of My
+ * gear and saved items, components/backup-panel.js), what game data this
+ * copy holds, the app and offline-copy versions, and the way to About.
+ * Choices apply at once through ctx.actions and are saved on the device
+ * (ui/storage.js).
  * Language names are always shown in their own language, so a person can
  * find theirs whatever the current language is.
  *
  * Entry point: renderSettings(ctx) -> HTMLElement (a pane)
  *
- * Design: DOCS/PLAN.md §4 (Settings), DOCS/IMPLEMENTATION.md M3a.
+ * Design: DOCS/PLAN.md §4 (Settings), DOCS/IMPLEMENTATION.md M3a, M3e.
  */
 
 import { APP_VERSION } from "../../version.js";
+import { renderBackupPanel } from "../components/backup-panel.js";
 import { segmented } from "../components/controls.js";
 import { h } from "../dom.js";
 import { hrefFor } from "../router.js";
@@ -56,6 +59,7 @@ export function renderSettings(ctx) {
       ],
       onChange: (theme) => ctx.actions.updateSettings({ theme: /** @type {any} */ (theme) }),
     }),
+    renderBackupPanel(ctx),
     h(
       "section",
       { class: "group", "aria-labelledby": "settings-data" },

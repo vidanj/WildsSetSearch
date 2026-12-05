@@ -1,7 +1,7 @@
 // @ts-check
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * gear.js: the My gear screen: owned talismans, owned decorations, backup.
+ * gear.js: the My gear screen: owned talismans and owned decorations.
  *
  * UI edge. Searches set to "Mine" use what is here (core/request-form.js).
  *   Talismans    listed by their skills and slots (describe.js), with Edit
@@ -15,12 +15,10 @@
  *                that number is marked "Enough for max" (core/deco-stock.js);
  *                a two-skill decoration first marks each skill it already
  *                maxes. The marks update in place, so focus stays put.
- *   Backup       Export downloads a dated JSON file (core makeBackup);
- *                Import reads one (core readBackup) after a confirmation,
- *                replaces My gear, and says what was imported or skipped
- * Gear is only on this device, which the Backup section says plainly. A
- * change that could not be saved, and saved items the current game data
- * could not read (left out at load), are reported at the top of the screen.
+ * Gear is only on this device; a link at the end leads to Backup in
+ * Settings (components/backup-panel.js). A change that could not be saved,
+ * and saved items the current game data could not read (left out at load),
+ * are reported at the top of the screen.
  *
  * Entry point: renderGear(ctx) -> HTMLElement (a pane)
  *
@@ -30,14 +28,13 @@
 
 import { decorationStock } from "../../core/deco-stock.js";
 import { createCompare, matches } from "../../core/text.js";
-import { MAX_OWNED, makeBackup, nextTalismanId, readBackup } from "../../core/userdata.js";
+import { MAX_OWNED, nextTalismanId } from "../../core/userdata.js";
 import { plural } from "../../i18n/i18n.js";
-import { APP_VERSION } from "../../version.js";
-import { downloadJson, pickTextFile } from "../backup.js";
 import { segmented, slotGlyphs } from "../components/controls.js";
 import { openTalismanEditor } from "../components/talisman-editor.js";
 import { describeTalisman } from "../describe.js";
 import { h } from "../dom.js";
+import { hrefFor } from "../router.js";
 import { bindToStore } from "../store.js";
 
 /** @param {import('../shell.js').ScreenContext} ctx */
@@ -185,35 +182,6 @@ export function renderGear(ctx) {
   find.addEventListener("input", renderDecorations);
   ownedOnly.addEventListener("change", renderDecorations);
 
-  // Backup.
-  const backupStatus = h("p", { class: "status", role: "status" });
-  const exportGear = () => {
-    const date = new Date().toISOString().slice(0, 10);
-    const file = `wilds-set-search-backup-${date}.json`;
-    downloadJson(file, makeBackup({ gear: gear(), appVersion: APP_VERSION, gameVersion: data.gameVersion, exportedAt: new Date().toISOString() }));
-    backupStatus.textContent = t("gear.exported", { file });
-  };
-  const importGear = async () => {
-    const text = await pickTextFile("application/json,.json");
-    if (text === null) return;
-    const read = readBackup(text, data);
-    if (!read.ok) {
-      backupStatus.textContent = t(`err.${read.code}`);
-      return;
-    }
-    if (!confirm(t("gear.importConfirm"))) return;
-    save(read.gear);
-    renderDecorations();
-    const parts = [
-      t("gear.imported", {
-        talismans: plural(t, locale, "gear.talismanCount", read.gear.talismans.length),
-        decorations: plural(t, locale, "gear.decorationTotal", ownedTotal(read.gear.decorations)),
-      }),
-    ];
-    if (read.skipped) parts.push(plural(t, locale, "gear.skipped", read.skipped));
-    backupStatus.textContent = parts.join(" ");
-  };
-
   const pane = h(
     "section",
     { class: "pane pane--narrow", "data-pane": "gear", "aria-labelledby": "title-gear" },
@@ -250,19 +218,7 @@ export function renderGear(ctx) {
       h("p", { class: "check" }, ownedOnly, h("label", { for: "deco-owned" }, t("gear.ownedOnly"))),
       decoList,
     ),
-    h(
-      "section",
-      { class: "group", "aria-labelledby": "gear-backup" },
-      h("h2", { class: "group-title", id: "gear-backup" }, t("gear.backup")),
-      h("p", {}, t("gear.backupHelp")),
-      h(
-        "p",
-        { class: "actions" },
-        h("button", { type: "button", class: "button", onclick: exportGear }, t("gear.export")),
-        h("button", { type: "button", class: "button", onclick: importGear }, t("gear.import")),
-      ),
-      backupStatus,
-    ),
+    h("p", { class: "meta" }, h("a", { href: hrefFor("settings") }, t("backup.pointer"))),
   );
 
   renderNotice();
