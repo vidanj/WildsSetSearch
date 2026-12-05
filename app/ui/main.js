@@ -9,13 +9,18 @@
  *   2. pick the language (saved choice, or the device's) and load its strings;
  *      then check the browser (ui/support.js): one that is too old gets the
  *      "update your browser" screen instead of an app that breaks halfway;
- *   3. load and validate the game data (ui/data-loader.js); on failure show
- *      the error screen instead of the app;
+ *   3. load and validate the game data (ui/data-loader.js), saying each step
+ *      on the start-up screen (screens/loading.js); on failure show the
+ *      error screen instead of the app;
  *   4. restore the saved search form, My gear and the saved searches and
  *      sets (all checked against the current data, once per page load),
  *      start the solver client, build the shell and start the router;
- *   5. start the service worker update flow (once per page load), and say
- *      once, ever, when the app first works offline.
+ *   5. the offline copy (ui/pwa.js, once per page load): kept and updated
+ *      when it exists or the person agreed before ("offline-choice" in
+ *      storage); otherwise, unless they said "Not now", a banner asks
+ *      whether to keep one, stating its size (offline.json). A save started
+ *      from that question shows its progress and outcome in the banner,
+ *      with a one-time "Install app" offer when the browser allows it.
  * Saving gear or saved items marks them as not yet in a backup (the export
  * reminder) and, the first time, asks the browser to keep the app's storage
  * (ui/storage.js requestPersistence). This module must not use what
@@ -26,7 +31,7 @@
  * switches the theme attribute. Holds no game rules and no user-visible
  * text: every string comes from i18n.
  *
- * Design: DOCS/PLAN.md §4 (UI), §5 (PWA), DOCS/IMPLEMENTATION.md M3a, M3d, M3e, M4a.
+ * Design: DOCS/PLAN.md §4 (UI), §5 (PWA), DOCS/IMPLEMENTATION.md M3a, M3d, M3e, M4a, M4c.
  */
 
 import { DEFAULT_FORM, formToStore, normalizeForm } from "../core/request-form.js";
@@ -34,9 +39,10 @@ import { EMPTY_SAVED, readSaved, savedToStore } from "../core/saved.js";
 import { EMPTY_GEAR, backupStateToStore, gearToStore, readBackupState, readGear } from "../core/userdata.js";
 import { SUPPORTED_LOCALES, createT, pickLocale } from "../i18n/i18n.js";
 import { loadGameData } from "./data-loader.js";
-import { getServiceWorkerVersion, initPwa } from "./pwa.js";
+import { createPwa } from "./pwa.js";
 import { startRouter } from "./router.js";
 import { renderError } from "./screens/error.js";
+import { renderLoading } from "./screens/loading.js";
 import { IDLE_MORE, createSearchRunner } from "./search-runner.js";
 import { createShell } from "./shell.js";
 import { createSolverClient } from "./solver-client.js";
@@ -51,16 +57,23 @@ const storage = createStorage();
 let shell = null;
 /** @type {(() => void) | null} */
 let stopRouter = null;
-/** @type {Promise<string | null> | null} */
-let cacheVersion = null;
 /** @type {ReturnType<typeof createSolverClient> | null} */
 let solver = null;
-/** The current language's lookup, for messages that arrive between screens. */
-/** @type {((key: string) => string) | null} */
+/** The current language and its lookup, for messages that arrive between screens. */
+/** @type {((key: string, params?: Record<string, string | number>) => string) | null} */
 let currentT = null;
-/** The "works offline" note is waiting for the shell to exist. */
-let offlineNotePending = false;
+let currentLocale = "en";
 let askedPersistence = false;
+/** @type {ReturnType<typeof createPwa> | null} */
+let pwa = null;
+/** The offline-copy question waits for the shell to exist. */
+let offerPending = false;
+/** A save started by the person in this visit: the banner follows it. */
+let followSave = false;
+/** The last progress step shown (quarters), so the banner does not change on every file. */
+let bannerStep = -1;
+/** Offer "Install app" once the browser allows it (after a save started in this visit). */
+let installOfferDue = false;
 
 /**
  * What the screens share for the whole page visit: the search form, the
@@ -80,6 +93,8 @@ const session = createStore({
   savedSkipped: 0,
   backup: /** @type {import('../core/userdata.js').BackupState} */ ({ exportedAt: null, changed: false }),
   persisted: /** @type {boolean | null} */ (null),
+  offline: /** @type {import('./pwa.js').OfflineCopy} */ ({ state: "off", done: 0, total: 0, version: null }),
+  canInstall: false,
 });
 let restored = false;
 
@@ -106,24 +121,99 @@ async function loadStrings(locale) {
   return response.json();
 }
 
-function showPendingNote() {
-  if (!offlineNotePending || !shell || !currentT) return;
-  offlineNotePending = false;
-  shell.showNote(currentT("update.offlineReady"));
+/** Starts the offline copy's flow (once per page load). */
+async function startOfflineOnce() {
+  if (pwa) return;
+  pwa = createPwa({
+    onCopy: (copy) => {
+      session.update({ offline: copy });
+      followBanner(copy);
+    },
+    onUpdateReady: (apply) => shell?.showUpdate(apply),
+    onInstallable: (available) => {
+      session.update({ canInstall: available });
+      if (available && installOfferDue) offerInstall();
+    },
+  });
+  session.update({ offline: pwa.copy() });
+  if (pwa.copy().state === "unsupported") return;
+  const choice = storage.get("offline-choice");
+  if (await pwa.hasCopy()) {
+    if (choice !== "yes") storage.set("offline-choice", "yes");
+    pwa.saveCopy();
+  } else if (choice === "yes") {
+    // Agreed before, but the copy is gone (the browser cleared it, or a save failed): save it again.
+    pwa.saveCopy();
+  } else if (choice !== "no") {
+    offerPending = true;
+    showOffer();
+  }
 }
 
-function startPwaOnce() {
-  if (cacheVersion) return;
-  initPwa({
-    onUpdateReady: (apply) => shell?.showUpdate(apply),
-    onOfflineReady: () => {
-      if (storage.get("offline-noted")) return;
-      storage.set("offline-noted", true);
-      offlineNotePending = true;
-      showPendingNote();
-    },
-  }).catch((error) => console.error("service worker:", error));
-  cacheVersion = getServiceWorkerVersion();
+/** The offline copy's size from offline.json, or null when it cannot be read. */
+async function offlineBytes() {
+  try {
+    const response = await fetch(new URL("../offline.json", import.meta.url), { cache: "no-store" });
+    const info = response.ok ? await response.json() : null;
+    return typeof info?.bytes === "number" ? info.bytes : null;
+  } catch {
+    return null;
+  }
+}
+
+async function showOffer() {
+  if (!offerPending || !shell || !currentT) return;
+  offerPending = false;
+  const t = currentT;
+  const bytes = await offlineBytes();
+  const size = bytes === null ? "" : new Intl.NumberFormat(currentLocale, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 }).format(bytes / 1e6);
+  shell?.showBanner(size ? t("offline.offer", { size }) : t("offline.offerNoSize"), [
+    { label: t("offline.notNow"), onClick: () => storage.set("offline-choice", "no") },
+    { label: t("offline.save"), primary: true, onClick: saveOffline },
+  ]);
+}
+
+function saveOffline() {
+  storage.set("offline-choice", "yes");
+  followSave = true;
+  bannerStep = -1;
+  pwa?.saveCopy();
+}
+
+/** @param {import('./pwa.js').OfflineCopy} copy */
+function followBanner(copy) {
+  if (!followSave || !shell || !currentT) return;
+  const t = currentT;
+  if (copy.state === "saving") {
+    const step = copy.total ? Math.floor((copy.done / copy.total) * 4) : 0;
+    if (step === bannerStep) return;
+    bannerStep = step;
+    shell.showBanner(copy.total ? t("offline.saving", { done: copy.done, total: copy.total }) : t("offline.savingStart"));
+  } else if (copy.state === "ready") {
+    followSave = false;
+    const canInstall = session.get().canInstall;
+    installOfferDue = !canInstall;
+    shell.showBanner(t("update.offlineReady"), canInstall ? [{ label: t("update.ok") }, { label: t("install.button"), primary: true, onClick: installApp }] : [{ label: t("update.ok") }]);
+  } else if (copy.state === "failed") {
+    followSave = false;
+    shell.showBanner(t("offline.failed"), [{ label: t("update.ok") }]);
+  }
+}
+
+function offerInstall() {
+  installOfferDue = false;
+  if (!shell || !currentT) return;
+  const t = currentT;
+  shell.showBanner(t("install.offer"), [{ label: t("offline.notNow") }, { label: t("install.button"), primary: true, onClick: installApp }]);
+}
+
+function installApp() {
+  pwa?.install();
+}
+
+async function removeOffline() {
+  storage.set("offline-choice", "no");
+  await pwa?.removeCopy();
 }
 
 /** @param {import('../core/userdata.js').BackupState} backup */
@@ -152,6 +242,7 @@ async function boot(override = null) {
   const locale = resolveLocale(settings.locale);
   const t = createT(await loadStrings(locale));
   currentT = t;
+  currentLocale = locale;
   document.documentElement.lang = locale;
   document.title = t("app.title");
 
@@ -164,8 +255,10 @@ async function boot(override = null) {
     return;
   }
 
-  startPwaOnce();
-  const loaded = await loadGameData(locale, SUPPORTED_LOCALES);
+  startOfflineOnce();
+  const loaded = await loadGameData(locale, SUPPORTED_LOCALES, (step) => {
+    if (!shell) renderLoading(root, { t, step });
+  });
   if (!loaded.ok) {
     stopRouter?.();
     shell = null;
@@ -204,7 +297,6 @@ async function boot(override = null) {
     manifest: loaded.manifest,
     session,
     gear,
-    cacheVersion: /** @type {Promise<string | null>} */ (cacheVersion),
     storagePersistent: storage.persistent,
     actions: {
       updateSettings(changes) {
@@ -244,13 +336,16 @@ async function boot(override = null) {
       backupImported() {
         setBackup({ ...session.get().backup, changed: false });
       },
+      saveOffline,
+      removeOffline,
+      installApp,
     },
   };
 
   shell = createShell(root, ctx);
   stopRouter?.();
   stopRouter = startRouter((route) => shell?.show(route));
-  showPendingNote();
+  showOffer();
 }
 
 /** @param {unknown} error */

@@ -3,10 +3,13 @@
   SPDX-License-Identifier: GPL-3.0-or-later
   index.html: the app shell. Static markup only; ui/main.js renders
   everything inside #app, with every user-visible string from i18n. The
-  <title> holds the product name only until main.js sets it.
+  <title> holds the product name only until main.js sets it. #app starts
+  with the start-up screen (icon and moving bar, no text: the language file
+  has not loaded yet), so the page is never blank; ui/screens/loading.js
+  adds the words, and the shell replaces it.
   Rules: no inline <script> or <style>, no style="" attributes (the CSP below
   blocks them), and every URL relative so the app works under /WildsSetSearch/.
-  Design: DOCS/PLAN.md §4 (UI), §5 (PWA).
+  Design: DOCS/PLAN.md §4 (UI), §5 (PWA), DOCS/IMPLEMENTATION.md M4c.
 -->
 <html lang="en">
 <head>
@@ -23,6 +26,6 @@
   <script type="module" src="./ui/main.js"></script>
 </head>
 <body>
-  <div id="app"></div>
+  <div id="app"><div class="boot"><img class="boot-mark" src="./icons/icon-192.png" alt="" width="64" height="64"><span class="boot-bar"></span></div></div>
 </body>
 </html>

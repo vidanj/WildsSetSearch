@@ -19,11 +19,14 @@
  *   data-invalid  the files loaded but failed validation; `detail` is the
  *                 first error code
  *
+ * onStep, when given, is told what is happening ("download", then "check"),
+ * so the start-up screen can say it.
+ *
  * Entry point:
- *   loadGameData(locale, allLocales)
+ *   loadGameData(locale, allLocales, onStep?)
  *     -> {ok: true, data, coreDoc, namesDoc, otherNames, manifest} | {ok: false, code, detail}
  *
- * Design: DOCS/PLAN.md §4 (data boot), DOCS/IMPLEMENTATION.md M3a-M3b.
+ * Design: DOCS/PLAN.md §4 (data boot), DOCS/IMPLEMENTATION.md M3a-M3b, M4c.
  */
 
 import { loadData } from "../core/data.js";
@@ -49,10 +52,12 @@ async function namesFor(locale) {
 /**
  * @param {string} locale
  * @param {readonly string[]} allLocales
+ * @param {(step: 'download' | 'check') => void} [onStep]
  * @returns {Promise<{ok: true, data: import('../core/types.js').GameData, coreDoc: any, namesDoc: Record<string, any>, otherNames: any[], manifest: any} | {ok: false, code: 'data-missing' | 'data-invalid', detail: string}>}
  */
-export async function loadGameData(locale, allLocales) {
+export async function loadGameData(locale, allLocales, onStep = () => {}) {
   let names;
+  onStep("download");
   try {
     if (!kept) {
       const versions = await readJson("versions.json");
@@ -65,6 +70,8 @@ export async function loadGameData(locale, allLocales) {
     return { ok: false, code: "data-missing", detail: String(error) };
   }
   const namesDoc = { [locale]: names };
+  onStep("check");
+  await nextFrame();
   const { data, issues } = loadData(kept.core, namesDoc);
   if (!data) {
     const first = issues.find((i) => i.level === "error");
@@ -80,4 +87,17 @@ export async function loadGameData(locale, allLocales) {
     }
   }
   return { ok: true, data, coreDoc: kept.core, namesDoc, otherNames, manifest: kept.manifest };
+}
+
+/**
+ * Lets the browser paint (the "checking" message) before the long,
+ * synchronous check. A hidden tab runs no animation frames, so a timeout
+ * stands in.
+ * @returns {Promise<void>}
+ */
+function nextFrame() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve, 0));
+    setTimeout(resolve, 50);
+  });
 }

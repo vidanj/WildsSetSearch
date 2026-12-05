@@ -6,16 +6,19 @@
  * UI edge. Language (follow the device, English, Latin American Spanish),
  * theme (follow the device, light, dark), Backup (export and import of My
  * gear and saved items, components/backup-panel.js), what game data this
- * copy holds, the app and offline-copy versions, whether the browser keeps
- * the app's storage, the last search's timing (to measure speed on a phone
- * without developer tools), and the way to About. Choices apply at once
- * through ctx.actions and are saved on the device (ui/storage.js).
+ * copy holds, the app version, the offline copy (its state as it changes:
+ * off, saving n of N, saved with its version, failed, or not possible in
+ * this browser; with Save, Remove and, when the browser allows it, Install
+ * app), whether the browser keeps the app's storage, the last search's
+ * timing (to measure speed on a phone without developer tools), and the
+ * way to About. Choices apply at once through ctx.actions and are saved on
+ * the device (ui/storage.js).
  * Language names are always shown in their own language, so a person can
  * find theirs whatever the current language is.
  *
  * Entry point: renderSettings(ctx) -> HTMLElement (a pane)
  *
- * Design: DOCS/PLAN.md §4 (Settings), DOCS/IMPLEMENTATION.md M3a, M3e, M4a.
+ * Design: DOCS/PLAN.md §4 (Settings), DOCS/IMPLEMENTATION.md M3a, M3e, M4a, M4c.
  */
 
 import { plural } from "../../i18n/i18n.js";
@@ -32,13 +35,52 @@ export function renderSettings(ctx) {
   const source = manifest?.sources?.find((/** @type {any} */ s) => s.role === "primary");
   const date = source?.committedAt ? new Intl.DateTimeFormat(ctx.locale, { dateStyle: "long" }).format(new Date(source.committedAt)) : "";
 
-  const offline = h("dd", {}, "…");
-  ctx.cacheVersion.then((version) => (offline.textContent = version ?? t("settings.offlineCopyNone")));
+  const offline = h("dd");
+  const offlineActions = h("p", { class: "actions" });
+  let offlineKey = "";
+  const offlineText = () => {
+    const copy = session.get().offline;
+    switch (copy.state) {
+      case "ready":
+        return copy.version ?? t("settings.offlineReady");
+      case "saving":
+        return copy.total ? t("offline.saving", { done: copy.done, total: copy.total }) : t("offline.savingStart");
+      case "failed":
+        return t("settings.offlineFailed");
+      case "unsupported":
+        return t("settings.offlineUnsupported");
+      default:
+        return t("settings.offlineOff");
+    }
+  };
+  const renderOffline = () => {
+    offline.textContent = offlineText();
+    // Rebuild the buttons only when they change, so focus is never lost.
+    const { offline: copy, canInstall } = session.get();
+    const key = `${copy.state}|${canInstall}`;
+    if (key === offlineKey) return;
+    offlineKey = key;
+    /** @type {HTMLElement[]} */
+    const buttons = [];
+    if (copy.state === "off" || copy.state === "failed") {
+      buttons.push(h("button", { type: "button", class: "button", onclick: ctx.actions.saveOffline }, t("offline.save")));
+    }
+    if (copy.state === "ready") {
+      const remove = () => {
+        if (confirm(t("settings.offlineRemoveConfirm"))) ctx.actions.removeOffline();
+      };
+      buttons.push(h("button", { type: "button", class: "button button--danger", onclick: remove }, t("settings.offlineRemove")));
+    }
+    if (canInstall) buttons.push(h("button", { type: "button", class: "button button--primary", onclick: ctx.actions.installApp }, t("install.button")));
+    offlineActions.replaceChildren(...buttons);
+    offlineActions.hidden = buttons.length === 0;
+  };
 
   const kept = h("dd");
   const lastSearch = h("dd");
   const seconds = (/** @type {number} */ ms) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(ms / 1000);
   const refresh = () => {
+    renderOffline();
     const { persisted, search } = session.get();
     kept.textContent = !ctx.storagePersistent ? t("settings.storageNone") : persisted ? t("settings.storageKept") : t("settings.storageBestEffort");
     if (search.status === "idle") {
@@ -111,6 +153,7 @@ export function renderSettings(ctx) {
         h("dt", {}, t("settings.lastSearch")),
         lastSearch,
       ),
+      offlineActions,
       h("p", {}, h("a", { class: "button", href: hrefFor("about") }, t("settings.aboutLink"))),
     ),
   );

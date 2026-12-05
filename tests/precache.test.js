@@ -8,7 +8,7 @@
  * temporary directory.
  *
  * Run: node --test
- * Design: DOCS/PLAN.md §5, DOCS/IMPLEMENTATION.md M0 (tools/precache.js).
+ * Design: DOCS/PLAN.md §5, DOCS/IMPLEMENTATION.md M0 (tools/precache.js), M4c.
  */
 
 import assert from "node:assert/strict";
@@ -19,8 +19,10 @@ import { describe, test } from "node:test";
 
 import {
   APP_DIR,
+  OFFLINE_INFO_PATH,
   SW_PATH,
   buildBlock,
+  buildOfflineInfo,
   listAppFiles,
   readBlock,
   replaceBlock,
@@ -39,6 +41,14 @@ describe("app/sw.js", () => {
     assert.equal(current, buildBlock(APP_DIR), "app/sw.js precache block is stale. Run: node tools/precache.js");
   });
 
+  test("offline.json is current", () => {
+    assert.equal(readFileSync(OFFLINE_INFO_PATH, "utf8"), buildOfflineInfo(APP_DIR), "app/offline.json is stale. Run: node tools/precache.js");
+    const info = JSON.parse(buildOfflineInfo(APP_DIR));
+    assert.equal(info.files, listAppFiles(APP_DIR).length);
+    assert.equal(info.version, versionOf(buildBlock(APP_DIR)), "same version as the worker's block");
+    assert.ok(info.bytes > 0);
+  });
+
   test("lists the app shell and never sw.js itself", () => {
     const files = listAppFiles(APP_DIR);
     for (const required of [
@@ -54,6 +64,7 @@ describe("app/sw.js", () => {
       assert.ok(files.includes(required), `missing ${required}`);
     }
     assert.ok(!files.includes("sw.js"));
+    assert.ok(!files.includes("offline.json"), "offline.json is only needed before the copy exists");
   });
 
   test("every entry is a relative POSIX path", () => {
@@ -71,6 +82,7 @@ describe("buildBlock", () => {
     writeFileSync(join(dir, "b.txt"), "bee\n");
     writeFileSync(join(dir, "sub", "a.js"), "export {};\n");
     writeFileSync(join(dir, "sw.js"), "excluded\n");
+    writeFileSync(join(dir, "offline.json"), "excluded\n");
     writeFileSync(join(dir, ".hidden"), "excluded\n");
 
     assert.deepEqual(listAppFiles(dir), ["b.txt", "sub/a.js"]);
