@@ -7,9 +7,9 @@ app on Android and Windows.
 
 **Open it:** <https://vidanj.github.io/WildsSetSearch/>
 
-**Status: beta.** Everything below works. Before version 1.0 the results are
-being compared with other set builders and in the game, and the Spanish text
-is being reviewed. Game data: version 1.041.
+**Status: beta.** Everything below works. Before version 1.0 I'm still
+checking the results against other set builders and in the game, and
+reviewing the Spanish text. Game data: version 1.041.
 
 ## What it does
 
@@ -19,18 +19,18 @@ is being reviewed. Game data: version 1.041.
   which decorations (all, only yours, or none), an armor rarity range, and
   pieces to limit a part to or to leave out.
 - **Results:** the sets found (up to 500 per search), with defense, free
-  slots and talisman at a glance. Sort by defense, any resistance, rarity, free slots or extra
-  skills. Each set's details show every skill level, set and group bonuses,
-  and which decoration goes in which slot. "Add more skills" lists the
-  skills you could still add to the same search.
+  slots and talisman at a glance. Sort by defense, any resistance, rarity,
+  free slots or extra skills. Each set's details show every skill level, set
+  and group bonuses, and which decoration goes in which slot. "Add more
+  skills" lists the skills you could still add to the same search.
 - **My gear:** your appraised talismans, and how many of each decoration you
   own. A decoration is marked "Enough for max" once you own enough copies to
   max its skills, so you can stop counting it.
 - **Saved:** keep searches and sets, rename them, and open them again later.
 - **Offline:** after you agree to save an offline copy (about 1.2 MB), the
   app works with no connection.
-- Every set is checked by a second, independent calculation before it is
-  shown.
+- Before showing a set, the app checks it again with a second, simpler
+  calculation that shares no code with the search.
 
 ## Install it
 
@@ -57,9 +57,9 @@ When a new version is ready, the app says so; choose **Reload** to use it.
 
 ## Your data
 
-There is no account and nothing is sent anywhere. Your talismans,
-decoration counts, saved searches and saved sets stay in this browser on
-this device. Clearing the site's data in the browser deletes them.
+There's no account, and nothing you enter leaves your device: your
+talismans, decoration counts, saved searches and saved sets stay in this
+browser. Clearing the site's data in the browser deletes them.
 
 To keep a copy or move to another device, use **Settings → Backup**:
 **Export backup** saves a file, and **Import backup** reads one back. The
@@ -68,8 +68,8 @@ app reminds you when you have changes that aren't in a backup yet.
 ## Supported browsers
 
 Chrome and Edge 98 or later, on Android and Windows. Older browsers get a
-message asking to update. Recent Firefox works in a tab. Safari isn't
-tested.
+message asking to update. Recent Firefox works in a tab. I haven't tested
+Safari.
 
 ## Develop
 
