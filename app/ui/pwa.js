@@ -35,13 +35,18 @@
  * app be installed; it is kept (which also hides Chrome's own install bar)
  * and onInstallable(true) is called, so the app can offer its own button.
  * install() shows the browser's prompt. Other browsers never fire it, so
- * nothing is offered there.
+ * nothing is offered there. onInstallStarted is called once, when the person
+ * accepts our prompt or the browser reports the app installed (from any of
+ * its own menus too). On Android that report comes when the dialog is
+ * accepted, before the phone has built and checked the app, and nothing
+ * reports the end; so the caller can only say what happens next, not show
+ * progress (https://web.dev/learn/pwa/detection).
  *
  * Paths are relative ("./sw.js", scope "./") so the app works under the
  * GitHub Pages subpath /WildsSetSearch/.
  *
  * Entry point:
- *   createPwa({onCopy, onUpdateReady, onInstallable})
+ *   createPwa({onCopy, onUpdateReady, onInstallable, onInstallStarted})
  *     -> {hasCopy(), saveCopy(), removeCopy(), install(), copy()}
  *
  * Design: DOCS/PLAN.md §5 (PWA delivery and releases), DOCS/IMPLEMENTATION.md M0, M4a, M4c.
@@ -60,6 +65,7 @@
  * @property {(copy: OfflineCopy) => void} onCopy  the offline copy's state changed
  * @property {(apply: () => void) => void} onUpdateReady  a new version is waiting; apply() activates it and reloads
  * @property {(available: boolean) => void} onInstallable  whether install() can show the browser's prompt
+ * @property {() => void} onInstallStarted  the install was accepted (once per visit)
  */
 
 const CACHE_PREFIX = "wss-";
@@ -73,6 +79,14 @@ const CACHE_PREFIX = "wss-";
 let installPrompt = null;
 /** @type {(available: boolean) => void} */
 let onInstallable = () => {};
+/** @type {() => void} */
+let onInstallStarted = () => {};
+let installStartedReported = false;
+const reportInstallStarted = () => {
+  if (installStartedReported) return;
+  installStartedReported = true;
+  onInstallStarted();
+};
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
@@ -82,6 +96,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
     onInstallable(false);
+    reportInstallStarted();
   });
 }
 
@@ -97,6 +112,7 @@ export function createPwa(hooks) {
   };
 
   onInstallable = hooks.onInstallable;
+  onInstallStarted = hooks.onInstallStarted;
   if (installPrompt) queueMicrotask(() => hooks.onInstallable(true));
 
   let started = false;
@@ -200,7 +216,9 @@ export function createPwa(hooks) {
     hooks.onInstallable(false);
     prompt.prompt();
     const choice = await prompt.userChoice;
-    return choice?.outcome === "accepted";
+    const accepted = choice?.outcome === "accepted";
+    if (accepted) reportInstallStarted();
+    return accepted;
   }
 
   return { hasCopy, saveCopy, removeCopy, install, copy: () => copy };

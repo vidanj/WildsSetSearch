@@ -163,6 +163,8 @@
   "offline.failed": "No se pudo guardar la copia sin conexión. La app lo intentará de nuevo la próxima vez que la abras con internet.",
   "install.button": "Instalar app",
   "install.offer": "¿Instalar Wilds Set Search en este dispositivo? Se abre en su propia ventana, como cualquier app.",
+  "install.started": "Instalando Wilds Set Search… En un teléfono, Google Play puede revisarla primero; puede tardar un minuto. Cuando termine, Wilds SS aparecerá junto a tus otras apps.",
+  "install.startedShort": "Instalando… busca Wilds SS junto a tus otras apps",
   "error.title": "La app no pudo iniciar",
   "error.reload": "Intentar de nuevo",
   "error.reset": "Borrar datos guardados e intentar de nuevo",

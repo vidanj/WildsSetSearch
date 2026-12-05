@@ -47,7 +47,7 @@ import { renderSettings } from "./screens/settings.js";
  * @property {any} names  the active locale's names document
  * @property {any[]} otherNames  the other locales' names documents (search matches them too)
  * @property {any} manifest  the dataset's manifest.json
- * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState, more: {status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}, view: {sort: string}, gear: Gear, gearSkipped: number, saved: import('../core/saved.js').Saved, savedSkipped: number, backup: import('../core/userdata.js').BackupState, persisted: boolean | null, offline: import('./pwa.js').OfflineCopy, canInstall: boolean}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
+ * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState, more: {status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}, view: {sort: string}, gear: Gear, gearSkipped: number, saved: import('../core/saved.js').Saved, savedSkipped: number, backup: import('../core/userdata.js').BackupState, persisted: boolean | null, offline: import('./pwa.js').OfflineCopy, canInstall: boolean, installing: boolean}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
  * @property {() => Gear} gear  what My gear holds now
  * @property {boolean} storagePersistent
  * @property {{

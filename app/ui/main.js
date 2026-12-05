@@ -21,6 +21,9 @@
  *      whether to keep one, stating its size (offline.json). A save started
  *      from that question shows its progress and outcome in the banner,
  *      with a one-time "Install app" offer when the browser allows it.
+ *      Once an install is accepted, a banner says what happens next (on a
+ *      phone, Google Play may check the app first), because neither the
+ *      browser nor the app shows anything until the phone is done.
  * Saving gear or saved items marks them as not yet in a backup (the export
  * reminder) and, the first time, asks the browser to keep the app's storage
  * (ui/storage.js requestPersistence). This module must not use what
@@ -95,6 +98,7 @@ const session = createStore({
   persisted: /** @type {boolean | null} */ (null),
   offline: /** @type {import('./pwa.js').OfflineCopy} */ ({ state: "off", done: 0, total: 0, version: null }),
   canInstall: false,
+  installing: false,
 });
 let restored = false;
 
@@ -133,6 +137,11 @@ async function startOfflineOnce() {
     onInstallable: (available) => {
       session.update({ canInstall: available });
       if (available && installOfferDue) offerInstall();
+    },
+    onInstallStarted: () => {
+      installOfferDue = false;
+      session.update({ installing: true });
+      if (shell && currentT) shell.showBanner(currentT("install.started"), [{ label: currentT("update.ok") }]);
     },
   });
   session.update({ offline: pwa.copy() });

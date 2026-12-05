@@ -9,10 +9,10 @@
  * copy holds, the app version, the offline copy (its state as it changes:
  * off, saving n of N, saved with its version, failed, or not possible in
  * this browser; with Save, Remove and, when the browser allows it, Install
- * app), whether the browser keeps the app's storage, the last search's
- * timing (to measure speed on a phone without developer tools), and the
- * way to About. Choices apply at once through ctx.actions and are saved on
- * the device (ui/storage.js).
+ * app, which turns into "Installing…" once accepted), whether the browser
+ * keeps the app's storage, the last search's timing (to measure speed on a
+ * phone without developer tools), and the way to About. Choices apply at
+ * once through ctx.actions and are saved on the device (ui/storage.js).
  * Language names are always shown in their own language, so a person can
  * find theirs whatever the current language is.
  *
@@ -56,8 +56,8 @@ export function renderSettings(ctx) {
   const renderOffline = () => {
     offline.textContent = offlineText();
     // Rebuild the buttons only when they change, so focus is never lost.
-    const { offline: copy, canInstall } = session.get();
-    const key = `${copy.state}|${canInstall}`;
+    const { offline: copy, canInstall, installing } = session.get();
+    const key = `${copy.state}|${canInstall}|${installing}`;
     if (key === offlineKey) return;
     offlineKey = key;
     /** @type {HTMLElement[]} */
@@ -71,7 +71,8 @@ export function renderSettings(ctx) {
       };
       buttons.push(h("button", { type: "button", class: "button button--danger", onclick: remove }, t("settings.offlineRemove")));
     }
-    if (canInstall) buttons.push(h("button", { type: "button", class: "button button--primary", onclick: ctx.actions.installApp }, t("install.button")));
+    if (installing) buttons.push(h("span", { class: "meta" }, t("install.startedShort")));
+    else if (canInstall) buttons.push(h("button", { type: "button", class: "button button--primary", onclick: ctx.actions.installApp }, t("install.button")));
     offlineActions.replaceChildren(...buttons);
     offlineActions.hidden = buttons.length === 0;
   };

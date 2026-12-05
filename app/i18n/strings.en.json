@@ -163,6 +163,8 @@
   "offline.failed": "The offline copy couldn't be saved. The app tries again the next time you open it while online.",
   "install.button": "Install app",
   "install.offer": "Install Wilds Set Search on this device? It opens in its own window, like any app.",
+  "install.started": "Installing Wilds Set Search… On a phone, Google Play may check it first, which can take a minute. When it's done, Wilds SS appears with your other apps.",
+  "install.startedShort": "Installing… look for Wilds SS with your other apps",
   "error.title": "The app couldn't start",
   "error.reload": "Try again",
   "error.reset": "Delete saved data and try again",
