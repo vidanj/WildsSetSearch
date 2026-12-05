@@ -473,6 +473,7 @@
 
 .dialog {
   width: min(40rem, calc(100vw - 2rem));
+  max-height: min(46rem, calc(100vh - 2rem));
   max-height: min(46rem, calc(100dvh - 2rem));
   padding: 0;
   overflow: auto;
@@ -820,4 +821,56 @@
 
 .dialog--small {
   width: min(28rem, calc(100vw - 2rem));
+}
+
+/*
+  Mobile pass (M4a). Touch screens get 44px targets (WCAG 2.5.5, Android's
+  48dp guidance rounds to about the same); long names wrap instead of
+  pushing rows wider than the screen; a dialog's buttons stay in view when
+  its content scrolls on a short screen.
+*/
+
+@media (pointer: coarse) {
+  .button,
+  .button--small,
+  .segment label,
+  .input,
+  .select {
+    min-height: 2.75rem;
+  }
+
+  .button--small {
+    padding: 0.4rem 0.9rem;
+  }
+
+  .check input {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+
+.gear-name,
+.chosen-name,
+.result-title,
+.result-pieces li,
+.piece-name {
+  overflow-wrap: anywhere;
+}
+
+.dialog-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -1.25rem -1.25rem;
+  padding: 0.75rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--seam);
+  background: var(--plate);
+}
+
+/* Backup reminder (M4a): a quiet line, marked like a notice but without a box */
+
+.reminder {
+  margin: 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--ember-mark);
+  font-size: var(--step--1);
 }

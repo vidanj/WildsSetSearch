@@ -16,6 +16,7 @@ import { describe, test } from "node:test";
 
 import { USER_GEAR_CODES } from "../app/core/user-gear.js";
 import { BACKUP_CODES } from "../app/core/userdata.js";
+import { UNSUPPORTED_CODE } from "../app/ui/support.js";
 import { SUPPORTED_LOCALES, createT, pickLocale, placeholders, plural } from "../app/i18n/i18n.js";
 import { realData } from "./helpers/real-data.js";
 
@@ -151,7 +152,7 @@ describe("weapon types", () => {
 describe("error strings", () => {
   test("every user-facing core code has an err.<code> string in every locale", () => {
     for (const locale of SUPPORTED_LOCALES) {
-      for (const code of [...USER_GEAR_CODES, ...BACKUP_CODES, "data-invalid"]) {
+      for (const code of [...USER_GEAR_CODES, ...BACKUP_CODES, UNSUPPORTED_CODE, "data-invalid"]) {
         assert.ok(catalogs[locale][`err.${code}`], `${locale}: missing err.${code}`);
       }
     }

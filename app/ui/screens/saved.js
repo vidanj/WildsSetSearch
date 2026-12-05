@@ -15,8 +15,9 @@
  *             out with the current game data says so above its pieces.
  * An item with an empty name shows its description instead. A change that
  * could not be saved, and saved items the current game data could not read
- * (left out at load), are reported at the top. A link at the end leads to
- * Backup in Settings.
+ * (left out at load), are reported at the top, with a reminder line while
+ * there are changes not yet in a backup (components/backup-reminder.js). A
+ * link at the end leads to Backup in Settings.
  *
  * Entry point: renderSaved(ctx) -> HTMLElement (a pane)
  *
@@ -25,6 +26,7 @@
 
 import { evaluateBuild } from "../../core/evaluate.js";
 import { plural } from "../../i18n/i18n.js";
+import { renderBackupReminder } from "../components/backup-reminder.js";
 import { openNameDialog } from "../components/name-dialog.js";
 import { renderResultRow } from "../components/result-row.js";
 import { describeSearch } from "../describe.js";
@@ -136,6 +138,7 @@ export function renderSaved(ctx) {
     { class: "pane pane--narrow", "data-pane": "saved", "aria-labelledby": "title-saved" },
     h("h1", { class: "screen-title", id: "title-saved", tabindex: "-1" }, t("saved.title")),
     notice,
+    renderBackupReminder(ctx),
     h("section", { class: "group", "aria-labelledby": "saved-searches" }, h("h2", { class: "group-title", id: "saved-searches" }, t("saved.searches")), searchList),
     h("section", { class: "group", "aria-labelledby": "saved-sets" }, h("h2", { class: "group-title", id: "saved-sets" }, t("saved.sets")), setList),
     h("p", { class: "meta" }, h("a", { href: hrefFor("settings") }, t("backup.pointer"))),

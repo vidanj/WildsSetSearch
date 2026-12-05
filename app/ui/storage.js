@@ -12,11 +12,19 @@
  * What the values mean, their schema versions and upgrades are
  * core/userdata.js's job; this module only stores them.
  *
+ * Browsers may clear a site's storage when space runs low unless it is
+ * marked persistent. requestPersistence asks for that (Chrome decides
+ * silently, usually yes for an installed app; Firefox asks the person), so
+ * main.js calls it at the first save of gear or saved items, when keeping
+ * the data matters, rather than at launch.
+ *
  * Entry points:
  *   createStorage(backend?) -> {get, set, remove, clearAll, persistent}
  *   loadSettings(storage) / saveSettings(storage, settings)
+ *   isPersisted() / requestPersistence() -> Promise<boolean | null>   null: the browser cannot tell
  *
- * Design: DOCS/PLAN.md §4 (Storage), DOCS/IMPLEMENTATION.md "Shared origin".
+ * Design: DOCS/PLAN.md §4 (Storage), § Risks (the browser clears stored
+ * data), DOCS/IMPLEMENTATION.md "Shared origin", M4a.
  */
 
 import { readSettings, settingsToStore } from "../core/userdata.js";
@@ -113,4 +121,22 @@ export function loadSettings(storage) {
  */
 export function saveSettings(storage, settings) {
   return storage.set("settings", settingsToStore(settings));
+}
+
+/** @returns {Promise<boolean | null>} whether storage is marked persistent; null when unknown */
+export async function isPersisted() {
+  try {
+    return typeof navigator.storage?.persisted === "function" ? await navigator.storage.persisted() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** @returns {Promise<boolean | null>} whether the browser granted persistence; null when it cannot */
+export async function requestPersistence() {
+  try {
+    return typeof navigator.storage?.persist === "function" ? await navigator.storage.persist() : null;
+  } catch {
+    return null;
+  }
 }

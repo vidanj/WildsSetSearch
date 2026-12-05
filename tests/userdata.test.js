@@ -3,7 +3,7 @@
  * userdata.test.js: saved settings and gear, and backup files, are read safely, whatever was stored.
  *
  * Run: node --test
- * Design: DOCS/PLAN.md §4 (Storage), DOCS/IMPLEMENTATION.md M3a, M3d, M3e.
+ * Design: DOCS/PLAN.md §4 (Storage), DOCS/IMPLEMENTATION.md M3a, M3d, M3e, M4a.
  */
 
 import assert from "node:assert/strict";
@@ -14,12 +14,14 @@ import { readSaved } from "../app/core/saved.js";
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
+  backupStateToStore,
   DEFAULT_SETTINGS,
   gearToStore,
   makeBackup,
   MAX_OWNED,
   nextTalismanId,
   readBackup,
+  readBackupState,
   readGear,
   readSettings,
   settingsToStore,
@@ -149,5 +151,22 @@ describe("readSettings", () => {
     assert.equal(writable, false);
     assert.equal(settings.theme, "light");
     assert.equal(issues[0].code, "settings-newer");
+  });
+});
+
+describe("readBackupState", () => {
+  test("nothing stored: existing data counts as not backed up", () => {
+    assert.deepEqual(readBackupState(null, false), { exportedAt: null, changed: false });
+    assert.deepEqual(readBackupState(null, true), { exportedAt: null, changed: true });
+  });
+
+  test("round-trips through storage", () => {
+    const state = { exportedAt: "2026-12-05T10:30:00.000Z", changed: true };
+    assert.deepEqual(readBackupState(backupStateToStore(state), false), state);
+  });
+
+  test("bad values fall back safely", () => {
+    assert.deepEqual(readBackupState({ exportedAt: "yesterday", changed: "yes" }, true), { exportedAt: null, changed: false });
+    assert.deepEqual(readBackupState([1], true), { exportedAt: null, changed: true });
   });
 });

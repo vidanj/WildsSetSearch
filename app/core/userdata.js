@@ -19,14 +19,18 @@
  *     the saved searches and sets (core/saved.js). A version 1 file (gear
  *     only, from M3d) still imports: it replaces gear and leaves saved items
  *     alone. A file from a newer app version is refused rather than
- *     half-read, so an older copy of the app never drops part of a backup.
+ *     half-read, so an older copy of the app never drops part of a backup;
+ *   - the backup state behind the export reminder: when the last export was,
+ *     and whether gear or saved items changed since the last export or
+ *     import.
  *
  * Entry points:
  *   readSettings(stored) -> {settings, issues, writable};  settingsToStore(settings)
  *   readGear(stored, data) -> {gear, skipped};  gearToStore(gear);  nextTalismanId(talismans)
  *   makeBackup({gear, saved, appVersion, gameVersion, exportedAt});  readBackup(text, data)
+ *   readBackupState(stored, hasData);  backupStateToStore(state)
  *
- * Design: DOCS/PLAN.md §4 (Storage, My gear, Saved), DOCS/IMPLEMENTATION.md M3a, M3d, M3e.
+ * Design: DOCS/PLAN.md §4 (Storage, My gear, Saved), DOCS/IMPLEMENTATION.md M3a, M3d, M3e, M4a.
  */
 
 import { nextId, readSaved } from "./saved.js";
@@ -235,4 +239,35 @@ export function readBackup(text, data) {
   if (parsed.version < 2) return { ok: true, gear: gear.gear, saved: null, skipped: gear.skipped };
   const saved = readSaved(parsed.saved, data);
   return { ok: true, gear: gear.gear, saved: saved.saved, skipped: gear.skipped + saved.skipped };
+}
+
+// -- Backup state (the export reminder) -------------------------------------
+
+/**
+ * @typedef {object} BackupState
+ * @property {string | null} exportedAt  ISO time of the last export from this device, if any
+ * @property {boolean} changed  gear or saved items changed since the last export or import
+ */
+
+const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+/**
+ * Reads the stored backup state. With nothing stored, data that already
+ * exists counts as changed: it has never been in a backup from this app.
+ * @param {unknown} stored
+ * @param {boolean} hasData  whether My gear or Saved holds anything
+ * @returns {BackupState}
+ */
+export function readBackupState(stored, hasData) {
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return { exportedAt: null, changed: hasData };
+  const value = /** @type {Record<string, unknown>} */ (stored);
+  return {
+    exportedAt: typeof value.exportedAt === "string" && ISO_TIME.test(value.exportedAt) ? value.exportedAt : null,
+    changed: value.changed === true,
+  };
+}
+
+/** @param {BackupState} state */
+export function backupStateToStore(state) {
+  return { schema: USERDATA_SCHEMA, exportedAt: state.exportedAt, changed: state.changed };
 }

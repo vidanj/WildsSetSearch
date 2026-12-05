@@ -237,3 +237,11 @@
     max-width: none;
   }
 }
+
+/* Update banner actions (M4a): Later and Reload side by side */
+
+.banner-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}

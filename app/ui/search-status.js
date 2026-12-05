@@ -21,6 +21,8 @@ import { plural } from "../i18n/i18n.js";
  * @property {number} elapsedMs
  * @property {import('../core/types.js').SearchRequest} [request]  the request this search ran
  * @property {import('../core/request-form.js').SearchForm} [form]  the form it ran with (saved with a set)
+ * @property {number} [workers]  solver threads used (Settings diagnostics)
+ * @property {number} [firstResultMs]  time until the first set arrived (Settings diagnostics)
  */
 
 /**

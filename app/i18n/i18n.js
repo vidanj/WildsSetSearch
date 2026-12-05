@@ -92,11 +92,12 @@ export function plural(t, locale, key, count, params = {}) {
  * @returns {(key: string, params?: Readonly<Record<string, string | number>>) => string}
  */
 export function createT(strings) {
+  // Runs before ui/support.js checks the browser (the "update your browser"
+  // screen itself is translated), so it sticks to long-supported built-ins.
+  const has = (/** @type {object} */ object, /** @type {string} */ key) => Object.prototype.hasOwnProperty.call(object, key);
   return function t(key, params) {
-    const text = Object.hasOwn(strings, key) ? strings[key] : key;
+    const text = has(strings, key) ? strings[key] : key;
     if (!params) return text;
-    return text.replace(/\{(\w+)\}/g, (whole, name) =>
-      Object.hasOwn(params, name) ? String(params[name]) : whole,
-    );
+    return text.replace(/\{(\w+)\}/g, (whole, name) => (has(params, name) ? String(params[name]) : whole));
   };
 }

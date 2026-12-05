@@ -21,11 +21,15 @@
  *      controllerchange, and that one must not reload.
  *   5. reg.update() runs at startup and whenever the app becomes visible, so
  *      an installed app that stays open still finds new versions.
+ *   6. When the page loaded without a controlling worker (a first visit, or
+ *      a hard reload), onOfflineReady is called once a worker is active:
+ *      the install step only finishes after every file is cached, so the
+ *      app then works offline. The caller decides whether to say so (once).
  *
  * Paths are relative ("./sw.js", scope "./") so the app works under the
  * GitHub Pages subpath /WildsSetSearch/.
  *
- * Design: DOCS/PLAN.md §5 (PWA delivery and releases).
+ * Design: DOCS/PLAN.md §5 (PWA delivery and releases), DOCS/IMPLEMENTATION.md M4a.
  */
 
 /**
@@ -33,6 +37,8 @@
  * @property {(apply: () => void) => void} onUpdateReady
  *   Called when a new version is waiting. Calling apply() activates it and
  *   reloads the page.
+ * @property {() => void} [onOfflineReady]
+ *   Called when a page that loaded without a worker gets an active one.
  */
 
 /**
@@ -52,7 +58,9 @@ export async function initPwa(hooks) {
     location.reload();
   });
 
+  const loadedWithoutWorker = !sw.controller;
   const reg = await sw.register("./sw.js", { scope: "./", updateViaCache: "none" });
+  if (loadedWithoutWorker && hooks.onOfflineReady) sw.ready.then(() => hooks.onOfflineReady?.());
 
   /** @param {ServiceWorker} worker */
   const offer = (worker) =>

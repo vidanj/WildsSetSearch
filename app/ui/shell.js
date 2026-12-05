@@ -14,7 +14,11 @@
  * aria-current="page". After a navigation (not the first render) focus moves
  * to the new screen's title, so keyboard and screen-reader users land on it.
  *
- * Entry point: createShell(root, ctx) -> {show(route), showUpdate(apply)}
+ * The banner (bottom corner, above the tab bar on mobile) carries the update
+ * offer (Reload, or Later to hide it until the next launch) and one-time
+ * notes such as "Ready to work offline" (OK hides it).
+ *
+ * Entry point: createShell(root, ctx) -> {show(route), showUpdate(apply), showNote(text)}
  *
  * Design: DOCS/PLAN.md §4 (Layout), DOCS/IMPLEMENTATION.md M3a.
  */
@@ -41,7 +45,7 @@ import { renderSettings } from "./screens/settings.js";
  * @property {any} names  the active locale's names document
  * @property {any[]} otherNames  the other locales' names documents (search matches them too)
  * @property {any} manifest  the dataset's manifest.json
- * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState, more: {status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}, view: {sort: string}, gear: Gear, gearSkipped: number, saved: import('../core/saved.js').Saved, savedSkipped: number}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
+ * @property {{get: () => {form: import('../core/request-form.js').SearchForm, search: import('./search-status.js').SearchState, more: {status: string, items: import('../core/solver/more-skills.js').MoreSkill[]}, view: {sort: string}, gear: Gear, gearSkipped: number, saved: import('../core/saved.js').Saved, savedSkipped: number, backup: import('../core/userdata.js').BackupState, persisted: boolean | null}, update: (changes: object) => void, subscribe: (listener: (state: any) => void) => () => void}} session
  * @property {() => Gear} gear  what My gear holds now
  * @property {Promise<string | null>} cacheVersion  the offline copy's version, when known
  * @property {boolean} storagePersistent
@@ -53,6 +57,8 @@ import { renderSettings } from "./screens/settings.js";
  *   findMoreSkills: () => void,
  *   setGear: (gear: Gear) => boolean,  false when it could not be saved on this device
  *   setSaved: (saved: import('../core/saved.js').Saved) => boolean,  false when it could not be saved on this device
+ *   backupExported: (at: string) => void,  an export finished at this ISO time
+ *   backupImported: () => void,  an import replaced what is on the device
  * }} actions
  */
 
@@ -136,14 +142,27 @@ export function createShell(root, ctx) {
     first = false;
   }
 
+  const hideBanner = () => (banner.hidden = true);
+
   /** @param {() => void} apply */
   function showUpdate(apply) {
     banner.replaceChildren(
       h("span", {}, t("update.available")),
-      h("button", { class: "button button--primary", type: "button", onclick: apply }, t("update.reload")),
+      h(
+        "span",
+        { class: "banner-actions" },
+        h("button", { class: "button", type: "button", onclick: hideBanner }, t("update.later")),
+        h("button", { class: "button button--primary", type: "button", onclick: apply }, t("update.reload")),
+      ),
     );
     banner.hidden = false;
   }
 
-  return { show, showUpdate };
+  /** @param {string} text */
+  function showNote(text) {
+    banner.replaceChildren(h("span", {}, text), h("button", { class: "button", type: "button", onclick: hideBanner }, t("update.ok")));
+    banner.hidden = false;
+  }
+
+  return { show, showUpdate, showNote };
 }

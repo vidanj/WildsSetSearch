@@ -16,7 +16,9 @@
  *                a two-skill decoration first marks each skill it already
  *                maxes. The marks update in place, so focus stays put.
  * Gear is only on this device; a link at the end leads to Backup in
- * Settings (components/backup-panel.js). A change that could not be saved,
+ * Settings (components/backup-panel.js), and a reminder line at the top
+ * shows while there are changes not yet in a backup
+ * (components/backup-reminder.js). A change that could not be saved,
  * and saved items the current game data could not read (left out at load),
  * are reported at the top of the screen.
  *
@@ -31,6 +33,7 @@ import { createCompare, matches } from "../../core/text.js";
 import { MAX_OWNED, nextTalismanId } from "../../core/userdata.js";
 import { plural } from "../../i18n/i18n.js";
 import { segmented, slotGlyphs } from "../components/controls.js";
+import { renderBackupReminder } from "../components/backup-reminder.js";
 import { openTalismanEditor } from "../components/talisman-editor.js";
 import { describeTalisman } from "../describe.js";
 import { h } from "../dom.js";
@@ -187,6 +190,7 @@ export function renderGear(ctx) {
     { class: "pane pane--narrow", "data-pane": "gear", "aria-labelledby": "title-gear" },
     h("h1", { class: "screen-title", id: "title-gear", tabindex: "-1" }, t("gear.title")),
     notice,
+    renderBackupReminder(ctx),
     h(
       "section",
       { class: "group", "aria-labelledby": "gear-talismans" },
