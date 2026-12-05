@@ -769,3 +769,35 @@
 .errors:empty {
   display: none;
 }
+
+/* Enough-for-max marks (M3d-2): the gem plus words, never color alone */
+
+.gem-mark {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.45rem 0.1rem 0.15rem;
+  background: var(--ember-mark);
+  transform: rotate(45deg);
+  vertical-align: middle;
+}
+
+.deco-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.deco-enough {
+  color: var(--ember-ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.deco-enough:empty {
+  display: none;
+}
+
+.deco-row.is-enough .input--count {
+  border-color: var(--ember-mark);
+}

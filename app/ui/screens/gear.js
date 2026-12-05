@@ -10,7 +10,11 @@
  *                matches decoration or skill names in either language (so
  *                "adaptability" finds Adapt Jewel), a kind filter (all, armor, weapon)
  *                and "Only ones I own"; a count is saved when it is committed
- *                (Enter or leaving the field)
+ *                (Enter or leaving the field). Each skill shows how many
+ *                copies max it ("5 for max"), and a decoration owned in
+ *                that number is marked "Enough for max" (core/deco-stock.js);
+ *                a two-skill decoration first marks each skill it already
+ *                maxes. The marks update in place, so focus stays put.
  *   Backup       Export downloads a dated JSON file (core makeBackup);
  *                Import reads one (core readBackup) after a confirmation,
  *                replaces My gear, and says what was imported or skipped
@@ -20,9 +24,11 @@
  *
  * Entry point: renderGear(ctx) -> HTMLElement (a pane)
  *
- * Design: DOCS/PLAN.md §4 (My gear, export/import), DOCS/IMPLEMENTATION.md M3d.
+ * Design: DOCS/PLAN.md §4 (My gear, export/import, enough-for-max marks),
+ * DOCS/IMPLEMENTATION.md M3d and M3d-2.
  */
 
+import { decorationStock } from "../../core/deco-stock.js";
 import { createCompare, matches } from "../../core/text.js";
 import { MAX_OWNED, makeBackup, nextTalismanId, readBackup } from "../../core/userdata.js";
 import { plural } from "../../i18n/i18n.js";
@@ -110,8 +116,30 @@ export function renderGear(ctx) {
   const ownedOnly = /** @type {HTMLInputElement} */ (h("input", { type: "checkbox", id: "deco-owned" }));
   const decoList = h("ul", { class: "deco-list" });
   const decoTotal = h("p", { class: "meta" });
+  const skillName = (/** @type {string} */ id) => names.skills[id]?.name ?? id;
+  const gemMark = () => h("span", { class: "gem-mark", "aria-hidden": "true" });
   /** @param {import('../../core/types.js').Decoration} deco */
   const decoRow = (deco) => {
+    const stockId = `deco-stock-${deco.id}`;
+    const skillLine = h("span", { class: "meta" });
+    const enoughLine = h("span", { class: "deco-enough", "aria-live": "polite" });
+    const row = h("li", { class: "deco-row" });
+    const renderStock = (/** @type {number} */ owned) => {
+      const stock = decorationStock(deco, owned, data);
+      row.classList.toggle("is-enough", stock.enough);
+      skillLine.replaceChildren(
+        ...stock.skills.map((s, i) =>
+          h(
+            "span",
+            {},
+            i > 0 ? ", " : null,
+            s.covered && !stock.enough ? gemMark() : null,
+            t(s.covered ? "gear.skillMaxed" : "gear.skillForMax", { skill: skillName(s.skill), level: s.level, count: s.forMax }),
+          ),
+        ),
+      );
+      enoughLine.replaceChildren(...(stock.enough ? [gemMark(), t("gear.enough")] : []));
+    };
     const input = /** @type {HTMLInputElement} */ (
       h("input", {
         type: "number",
@@ -122,9 +150,11 @@ export function renderGear(ctx) {
         inputmode: "numeric",
         value: gear().decorations[deco.id] ?? 0,
         "aria-label": t("gear.ownedLabel", { decoration: decoName(deco.id) }),
+        "aria-describedby": stockId,
         onchange: () => {
           const n = Math.min(MAX_OWNED, Math.max(0, Math.floor(Number(input.value) || 0)));
           input.value = String(n);
+          renderStock(n);
           const decorations = { ...gear().decorations };
           if (n > 0) decorations[deco.id] = n;
           else delete decorations[deco.id];
@@ -132,14 +162,13 @@ export function renderGear(ctx) {
         },
       })
     );
-    const skills = deco.skills.map(([id, level]) => t("search.skillLevel", { skill: names.skills[id]?.name ?? id, level })).join(", ");
-    return h(
-      "li",
-      { class: "deco-row" },
+    row.append(
       slotGlyphs([deco.size], slotLabel),
-      h("span", { class: "gear-name" }, decoName(deco.id), h("span", { class: "meta" }, skills)),
+      h("span", { class: "gear-name" }, decoName(deco.id), h("span", { class: "deco-stock", id: stockId }, skillLine, enoughLine)),
       input,
     );
+    renderStock(gear().decorations[deco.id] ?? 0);
+    return row;
   };
   function renderDecorations() {
     const owned = gear().decorations;
