@@ -318,6 +318,7 @@
   "sort.rarity": "Lowest rarity",
   "sort.spare-slots": "Most free slots",
   "sort.extra-skills": "Most extra skills",
+  "results.sortNote": "This order covers only the sets listed. To stay fast, the search skips a piece when another piece beats it on the chosen skills, slots and defense, even if it has better resistances, lower rarity or more extra skills.",
   "results.showMore": "Show {count} more",
   "results.shownOf.one": "Showing {shown} of {count} set",
   "results.shownOf.other": "Showing {shown} of {count} sets",

@@ -4,7 +4,8 @@
  * results.js: the Results screen.
  *
  * UI edge. The current search's status (search-status.js), a sort picker
- * (core/sort.js), the sets as rows (components/result-row.js), and "Add
+ * (core/sort.js) with a note under it for the orders that rank only the
+ * sets listed, the sets as rows (components/result-row.js), and "Add
  * more skills" (components/more-skills.js). Each set's detail has "Save
  * set", which asks for a name (components/name-dialog.js) and saves the set
  * with the form its search ran with (core/saved.js), for the Saved screen.
@@ -22,7 +23,7 @@
  */
 
 import { nextId } from "../../core/saved.js";
-import { SORT_KEYS, sortResults } from "../../core/sort.js";
+import { LISTED_ONLY_SORT_KEYS, SORT_KEYS, sortResults } from "../../core/sort.js";
 import { plural } from "../../i18n/i18n.js";
 import { selectField } from "../components/controls.js";
 import { renderMoreSkills } from "../components/more-skills.js";
@@ -57,7 +58,8 @@ export function renderResults(ctx) {
     onChange: (key) => session.update({ view: { ...session.get().view, sort: key } }),
   });
   const count = h("p", { class: "meta" });
-  const toolbar = h("div", { class: "results-toolbar" }, sort.field, count);
+  const sortNote = h("p", { class: "meta sort-note", id: "results-sort-note" }, t("results.sortNote"));
+  const toolbar = h("div", { class: "results-toolbar" }, sort.field, count, sortNote);
   const list = h("ol", { class: "results-list" });
   const more = /** @type {HTMLButtonElement} */ (
     h(
@@ -144,6 +146,12 @@ export function renderResults(ctx) {
     const { search, view } = session.get();
     status.textContent = statusText(t, locale, search);
     toolbar.hidden = search.results.length === 0;
+    // A described-by target is read even while hidden, so the link is only
+    // set while the note shows.
+    const listedOnly = LISTED_ONLY_SORT_KEYS.includes(view.sort);
+    sortNote.hidden = !listedOnly;
+    if (listedOnly) sort.select.setAttribute("aria-describedby", sortNote.id);
+    else sort.select.removeAttribute("aria-describedby");
     if (openedFor !== search.request) {
       opened.clear();
       openedFor = search.request;

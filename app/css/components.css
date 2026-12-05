@@ -544,6 +544,13 @@
   flex: 0 1 16rem;
 }
 
+/* The note for sorts that rank only the sets listed: its own line */
+.results-toolbar .sort-note {
+  flex: 1 0 100%;
+  max-width: 38rem;
+  margin: 0;
+}
+
 .results-list {
   margin: 0;
   padding: 0;

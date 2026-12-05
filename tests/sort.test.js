@@ -9,9 +9,11 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import { loadData } from "../app/core/data.js";
 import { runLocal } from "../app/core/solver/index.js";
-import { SORT_KEYS, sortResults, sortValue } from "../app/core/sort.js";
+import { LISTED_ONLY_SORT_KEYS, SORT_KEYS, sortResults, sortValue } from "../app/core/sort.js";
 import { realData } from "./helpers/real-data.js";
+import { validCore, validNames } from "./helpers/tiny-data.js";
 
 describe("sortResults", () => {
   const data = realData();
@@ -47,5 +49,51 @@ describe("sortResults", () => {
     const before = results.map((r) => r.key);
     sortResults(results, "rarity", data, requested);
     assert.deepEqual(results.map((r) => r.key), before);
+  });
+});
+
+describe("LISTED_ONLY_SORT_KEYS", () => {
+  // The tiny dataset plus a head piece, "hood", that "cap" dominates for a
+  // request of attack 1: same capped attack, slots [2, 1] >= [2], defense
+  // 10/20 >= 9/19. Hood is better on every resistance, has lower rarity, and
+  // carries the same set/group +1s as cap plus guard, so one more extra skill
+  // level. Dominance drops it, so its set is missing from the results.
+  const core = validCore();
+  core.series.push({ id: "hood-set", gameId: 12, rarity: 1 });
+  core.armor.push({
+    id: "hood",
+    series: "hood-set",
+    part: "head",
+    rarity: 1,
+    def: [9, 19],
+    res: [5, 5, 5, 5, 5],
+    slots: [2],
+    skills: [["attack", 1], ["big-set", 1], ["crew", 1], ["guard", 1]],
+  });
+  const { data } = loadData(core, validNames(core));
+  assert.ok(data, "the dataset with hood loads");
+  const requested = { attack: 1 };
+  const request = { skills: requested, weapon: { slots: [], skills: [] } };
+  const all = runLocal(data, request, { flags: { dominance: false } }).results;
+  const kept = runLocal(data, request).results;
+
+  /** @param {typeof all} results @param {(typeof SORT_KEYS)[number]} key */
+  const best = (results, key) => Math.max(...results.map((r) => sortValue(r, key, data, requested)));
+
+  test("dominance leaves out the hood sets", () => {
+    assert.ok(all.some((r) => r.build.armor.head === "hood"), "hood sets exist without dominance");
+    assert.ok(kept.length > 0);
+    assert.ok(!kept.some((r) => r.build.armor.head === "hood"), "and are dropped with it");
+  });
+
+  test("exactly the listed-only sorts lose their best set to dominance", () => {
+    for (const key of SORT_KEYS) {
+      const lost = best(kept, key) < best(all, key);
+      assert.equal(lost, LISTED_ONLY_SORT_KEYS.includes(key), key);
+    }
+  });
+
+  test("lists only known sort keys", () => {
+    for (const key of LISTED_ONLY_SORT_KEYS) assert.ok(SORT_KEYS.includes(key), key);
   });
 });

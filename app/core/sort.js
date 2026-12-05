@@ -14,12 +14,15 @@
  *   spare-slots   most free decoration slots, counted by size
  *   extra-skills  most skill levels beyond what was requested
  *
- * Results only rank what the search returned: with dominance pruning on, a
- * piece that is never better on the requested skills, slots and defense is
- * left out (DOCS/IMPLEMENTATION.md M2), so a resistance or extra-skill sort
- * does not search for new sets.
+ * Results only rank what the search returned. With dominance pruning on, a
+ * piece that another piece beats on the requested skills, slots and defense
+ * is left out (DOCS/IMPLEMENTATION.md M2). Dominance compares defense and
+ * slots, so the best set by defense or free slots is always among the
+ * results. It does not compare resistances, rarity or unrequested skills,
+ * so those orders (LISTED_ONLY_SORT_KEYS) rank only the sets listed, and the
+ * Results screen says so.
  *
- * Entry points: SORT_KEYS, sortValue(result, key, data, requested), sortResults(results, key, data, requested)
+ * Entry points: SORT_KEYS, LISTED_ONLY_SORT_KEYS, sortValue(result, key, data, requested), sortResults(results, key, data, requested)
  *
  * Design: DOCS/PLAN.md §4 (Results sorting), DOCS/IMPLEMENTATION.md M3c.
  */
@@ -43,6 +46,12 @@ export const SORT_KEYS = Object.freeze([
 /** @typedef {(typeof SORT_KEYS)[number]} SortKey */
 
 const RESISTANCES = ["fire", "water", "thunder", "ice", "dragon"];
+
+/**
+ * The orders dominance does not preserve: a set better by one of these may
+ * have been left out of the results (see the header).
+ */
+export const LISTED_ONLY_SORT_KEYS = Object.freeze([...RESISTANCES, "rarity", "extra-skills"]);
 
 /**
  * @param {CheckedResult} result

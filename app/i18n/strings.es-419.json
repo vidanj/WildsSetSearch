@@ -318,6 +318,7 @@
   "sort.rarity": "Rareza más baja",
   "sort.spare-slots": "Más ranuras libres",
   "sort.extra-skills": "Más habilidades extra",
+  "results.sortNote": "Este orden solo abarca los sets de la lista. Para ser rápida, la búsqueda omite una pieza cuando otra la supera en las habilidades elegidas, las ranuras y la defensa, aunque tenga mejores resistencias, menor rareza o más habilidades extra.",
   "results.showMore": "Mostrar {count} más",
   "results.shownOf.one": "Mostrando {shown} de {count} set",
   "results.shownOf.other": "Mostrando {shown} de {count} sets",

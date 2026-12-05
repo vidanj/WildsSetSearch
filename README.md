@@ -20,9 +20,12 @@ reviewing the Spanish text. Game data: version 1.041.
   pieces to limit a part to or to leave out.
 - **Results:** the sets found (up to 500 per search), with defense, free
   slots and talisman at a glance. Sort by defense, any resistance, rarity,
-  free slots or extra skills. Each set's details show every skill level, set
-  and group bonuses, and which decoration goes in which slot. "Add more
-  skills" lists the skills you could still add to the same search.
+  free slots or extra skills. Sorting by resistance, rarity or extra skills
+  orders only the sets found, because the search skips pieces that another
+  piece beats on the chosen skills, slots and defense. Each set's details
+  show every skill level, set and group bonuses, and which decoration goes
+  in which slot. "Add more skills" lists the skills you could still add to
+  the same search.
 - **My gear:** your appraised talismans, and how many of each decoration you
   own. A decoration is marked "Enough for max" once you own enough copies to
   max its skills, so you can stop counting it.
