@@ -2,22 +2,87 @@
 
 An offline armor set search for Monster Hunter Wilds, in English and Latin
 American Spanish. You pick the skills you want, and it lists armor sets with
-the decorations already filled in. It installs as an offline web app (PWA) on
-Windows and Android.
+the decorations already filled in. It runs in the browser and installs as an
+app on Android and Windows.
 
-**Status: early development.** The app shell installs and works offline,
-and the game data (version 1.041) is built. The set search isn't built yet.
+**Open it:** <https://vidanj.github.io/WildsSetSearch/>
 
-## Run it locally
+**Status: beta.** Everything below works. Before version 1.0 the results are
+being compared with other set builders and in the game, and the Spanish text
+is being reviewed. Game data: version 1.041.
+
+## What it does
+
+- **Search:** pick skills by name in English or Spanish (accents optional),
+  with their levels. Set the weapon from the list or by hand (slots and
+  skills). Choose which talismans to use (none, craftable, your own or both),
+  which decorations (all, only yours, or none), an armor rarity range, and
+  pieces to limit a part to or to leave out.
+- **Results:** the sets found (up to 500 per search), with defense, free
+  slots and talisman at a glance. Sort by defense, any resistance, rarity, free slots or extra
+  skills. Each set's details show every skill level, set and group bonuses,
+  and which decoration goes in which slot. "Add more skills" lists the
+  skills you could still add to the same search.
+- **My gear:** your appraised talismans, and how many of each decoration you
+  own. A decoration is marked "Enough for max" once you own enough copies to
+  max its skills, so you can stop counting it.
+- **Saved:** keep searches and sets, rename them, and open them again later.
+- **Offline:** after you agree to save an offline copy (about 1.2 MB), the
+  app works with no connection.
+- Every set is checked by a second, independent calculation before it is
+  shown.
+
+## Install it
+
+**Android (Chrome)**
+
+1. Open <https://vidanj.github.io/WildsSetSearch/>.
+2. When the app asks, choose **Save for offline use**.
+3. Choose **Install app**: in that message, in Settings, or in Chrome's
+   menu. Google Play may check the app first, which can take a minute.
+   Then **Wilds SS** appears with your other apps.
+
+**Windows (Edge or Chrome)**
+
+1. Open <https://vidanj.github.io/WildsSetSearch/>.
+2. When the app asks, choose **Save for offline use**.
+3. Choose **Install app** in Settings, or the install icon at the right of
+   the address bar. The app opens in its own window and appears in the Start
+   menu as **Wilds Set Search**.
+
+**Other browsers:** the app works in a browser tab. Firefox can keep the
+offline copy too; the app's Install app button doesn't appear there.
+
+When a new version is ready, the app says so; choose **Reload** to use it.
+
+## Your data
+
+There is no account and nothing is sent anywhere. Your talismans,
+decoration counts, saved searches and saved sets stay in this browser on
+this device. Clearing the site's data in the browser deletes them.
+
+To keep a copy or move to another device, use **Settings → Backup**:
+**Export backup** saves a file, and **Import backup** reads one back. The
+app reminds you when you have changes that aren't in a backup yet.
+
+## Supported browsers
+
+Chrome and Edge 98 or later, on Android and Windows. Older browsers get a
+message asking to update. Recent Firefox works in a tab. Safari isn't
+tested.
+
+## Develop
 
 You need Python 3.12+ (dev server and data pipeline) and Node 22+ (tests
-only). There is nothing to install: the project has no third-party
+and tools). There is nothing to install: the project has no third-party
 dependencies.
 
 ```sh
 python tools/serve.py --open                     # http://127.0.0.1:8000/WildsSetSearch/
-node --test                                      # app core tests
+node --test                                      # app core and solver tests
 python -m unittest discover -s pipeline/tests    # data pipeline tests
+node tools/bench.js                              # solver timings on reference searches
+node tools/check-build.js <file.json>            # compare other builders' sets with ours
 ```
 
 The service worker serves the app from its cache. While you edit, tick
