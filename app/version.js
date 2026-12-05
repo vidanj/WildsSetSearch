@@ -14,7 +14,7 @@
  * Design: DOCS/PLAN.md §5 (releases), DOCS/IMPLEMENTATION.md M3a (About).
  */
 
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "1.0.0";
 
 /** Where the source code is (GPL-3.0: users must be able to get it). */
 export const SOURCE_URL = "https://github.com/vidanj/WildsSetSearch";

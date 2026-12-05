@@ -7,9 +7,7 @@ app on Android and Windows.
 
 **Open it:** <https://vidanj.github.io/WildsSetSearch/>
 
-**Status: beta.** Everything below works. Before version 1.0 I'm still
-checking the results against other set builders and in the game, and
-reviewing the Spanish text. Game data: version 1.041.
+**Version 1.0.** Game data: version 1.041. Results were checked in the game.
 
 ## What it does
 

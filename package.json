@@ -1,7 +1,7 @@
 {
   "name": "wilds-set-search",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Offline armor set search for Monster Hunter Wilds",
   "license": "GPL-3.0-or-later",
   "type": "module",
