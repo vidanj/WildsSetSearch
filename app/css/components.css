@@ -746,7 +746,7 @@
 }
 
 .deco-row {
-  grid-template-columns: auto minmax(0, 1fr) 5rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
 .gear-name {
@@ -765,6 +765,55 @@
 .input--count {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/*
+  Decoration counts (M5g): − count +, all on the decoration's row. The
+  buttons replace the browser's own number arrows, which are hidden; the
+  box still takes a typed number. touch-action stops quick taps from
+  zooming the page on phones.
+*/
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stepper .input--count {
+  width: 3.5rem;
+  padding-inline: 0.25rem;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.stepper .input--count::-webkit-inner-spin-button,
+.stepper .input--count::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.stepper-button {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.stepper-button .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.stepper-button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stepper-button[aria-disabled="true"]:hover {
+  border-color: var(--seam);
 }
 
 .errors {
@@ -848,6 +897,11 @@
 
   .button--small {
     padding: 0.4rem 0.9rem;
+  }
+
+  .stepper-button {
+    width: 2.75rem;
+    min-width: 2.75rem;
   }
 
   .check input {

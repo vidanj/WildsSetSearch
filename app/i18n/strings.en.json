@@ -37,6 +37,8 @@
   "gear.decoWeapon": "Weapon",
   "gear.ownedOnly": "Only ones I own",
   "gear.ownedLabel": "{decoration}: how many you own",
+  "gear.oneMore": "One more {decoration}",
+  "gear.oneLess": "One less {decoration}",
   "gear.skillForMax": "{skill} {level} ({count} for max)",
   "gear.skillMaxed": "{skill} {level} (maxed)",
   "gear.enough": "Enough for max",

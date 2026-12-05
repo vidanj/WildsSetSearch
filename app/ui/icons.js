@@ -7,8 +7,9 @@
  * simple geometric shapes drawn for this app on a 24 × 24 grid, stroked with
  * currentColor so they follow the text color and theme. SVG presentation
  * attributes are not inline styles, so they pass the Content Security
- * Policy. Icons are decorative (aria-hidden); the visible label next to
- * each one carries the meaning.
+ * Policy. Icons are decorative (aria-hidden): the visible label next to
+ * each one carries the meaning, or, for an icon-only button such as My
+ * gear's − / +, the button's aria-label.
  *
  * Entry point: icon(name) -> SVGElement
  *
@@ -43,6 +44,9 @@ const SHAPES = /** @type {const} */ ({
     ["circle", { cx: 15, cy: 12, r: 1.8 }],
     ["circle", { cx: 8, cy: 17, r: 1.8 }],
   ],
+  // One more / one less (My gear's decoration counts).
+  plus: [["path", { d: "M12 6v12 M6 12h12" }]],
+  minus: [["path", { d: "M6 12h12" }]],
 });
 
 /**

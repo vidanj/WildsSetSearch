@@ -26,7 +26,7 @@
  *
  * Entry points:
  *   readSettings(stored) -> {settings, issues, writable};  settingsToStore(settings)
- *   readGear(stored, data) -> {gear, skipped};  gearToStore(gear);  nextTalismanId(talismans)
+ *   readGear(stored, data) -> {gear, skipped};  gearToStore(gear);  nextTalismanId(talismans);  clampOwned(value)
  *   makeBackup({gear, saved, appVersion, gameVersion, exportedAt});  readBackup(text, data)
  *   readBackupState(stored, hasData);  backupStateToStore(state)
  *
@@ -129,6 +129,17 @@ export function settingsToStore(settings) {
 
 export const MAX_OWNED = 99;
 
+/**
+ * An owned decoration count: a whole number from 0 to MAX_OWNED. Anything
+ * that is not a finite number counts as 0. My gear uses it for typed counts
+ * and the − / + buttons, and readGear for saved and imported counts.
+ * @param {unknown} value
+ * @returns {number}
+ */
+export function clampOwned(value) {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(MAX_OWNED, Math.max(0, Math.floor(value))) : 0;
+}
+
 /** @type {Readonly<Gear>} */
 export const EMPTY_GEAR = Object.freeze({ talismans: [], decorations: {} });
 
@@ -173,7 +184,7 @@ export function readGear(stored, data) {
       skipped += 1;
       continue;
     }
-    const n = typeof count === "number" && Number.isFinite(count) ? Math.min(MAX_OWNED, Math.max(0, Math.floor(count))) : 0;
+    const n = clampOwned(count);
     if (n > 0) decorations[id] = n;
   }
   return { gear: { talismans, decorations }, skipped };

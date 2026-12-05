@@ -15,6 +15,7 @@ import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
   backupStateToStore,
+  clampOwned,
   DEFAULT_SETTINGS,
   gearToStore,
   makeBackup,
@@ -73,6 +74,29 @@ describe("readGear", () => {
   test("next talisman id", () => {
     assert.equal(nextTalismanId([]), "t1");
     assert.equal(nextTalismanId([{ id: "t2" }, { id: "t10" }, { id: "x" }]), "t11");
+  });
+});
+
+describe("clampOwned", () => {
+  test("a whole number from 0 to MAX_OWNED", () => {
+    assert.equal(clampOwned(5), 5);
+    assert.equal(clampOwned(-1), 0);
+    assert.equal(clampOwned(3.7), 3);
+    assert.equal(clampOwned(150), MAX_OWNED);
+  });
+
+  test("what My gear's count box can hold: an empty box or text is 0", () => {
+    assert.equal(clampOwned(Number("")), 0);
+    assert.equal(clampOwned(Number("abc")), 0);
+    assert.equal(clampOwned(Number("12")), 12);
+    assert.equal(clampOwned(Infinity), 0);
+    assert.equal(clampOwned("7"), 0, "only numbers count, as in saved gear");
+  });
+
+  test("the − / + steps stop at the limits", () => {
+    assert.equal(clampOwned(MAX_OWNED + 1), MAX_OWNED);
+    assert.equal(clampOwned(0 - 1), 0);
+    assert.equal(clampOwned(4 + 1), 5);
   });
 });
 

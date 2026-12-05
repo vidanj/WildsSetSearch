@@ -9,8 +9,10 @@
  *   Decorations  an owned count per decoration (0-99), with a find box that
  *                matches decoration or skill names in either language (so
  *                "adaptability" finds Adapt Jewel), a kind filter (all, armor, weapon)
- *                and "Only ones I own"; a count is saved when it is committed
- *                (Enter or leaving the field). Each skill shows how many
+ *                and "Only ones I own"; a count is saved when it is typed
+ *                and committed (Enter or leaving the field) or changed by
+ *                one with the − / + buttons beside it (the browser's own
+ *                number arrows are hidden). Each skill shows how many
  *                copies max it ("5 for max"), and a decoration owned in
  *                that number is marked "Enough for max" (core/deco-stock.js);
  *                a two-skill decoration first marks each skill it already
@@ -30,13 +32,14 @@
 
 import { decorationStock } from "../../core/deco-stock.js";
 import { createCompare, matches } from "../../core/text.js";
-import { MAX_OWNED, nextTalismanId } from "../../core/userdata.js";
+import { MAX_OWNED, clampOwned, nextTalismanId } from "../../core/userdata.js";
 import { plural } from "../../i18n/i18n.js";
 import { segmented, slotGlyphs } from "../components/controls.js";
 import { renderBackupReminder } from "../components/backup-reminder.js";
 import { openTalismanEditor } from "../components/talisman-editor.js";
 import { describeTalisman } from "../describe.js";
 import { h } from "../dom.js";
+import { icon } from "../icons.js";
 import { hrefFor } from "../router.js";
 import { bindToStore } from "../store.js";
 
@@ -140,6 +143,7 @@ export function renderGear(ctx) {
       );
       enoughLine.replaceChildren(...(stock.enough ? [gemMark(), t("gear.enough")] : []));
     };
+    const name = decoName(deco.id);
     const input = /** @type {HTMLInputElement} */ (
       h("input", {
         type: "number",
@@ -149,25 +153,52 @@ export function renderGear(ctx) {
         step: 1,
         inputmode: "numeric",
         value: gear().decorations[deco.id] ?? 0,
-        "aria-label": t("gear.ownedLabel", { decoration: decoName(deco.id) }),
+        "aria-label": t("gear.ownedLabel", { decoration: name }),
         "aria-describedby": stockId,
-        onchange: () => {
-          const n = Math.min(MAX_OWNED, Math.max(0, Math.floor(Number(input.value) || 0)));
-          input.value = String(n);
-          renderStock(n);
-          const decorations = { ...gear().decorations };
-          if (n > 0) decorations[deco.id] = n;
-          else delete decorations[deco.id];
-          save({ ...gear(), decorations });
-        },
+        onchange: () => commit(Number(input.value), false),
       })
     );
+    // The new count after a − / + tap, for screen readers (focus stays on the button).
+    const spoken = h("span", { class: "visually-hidden", "aria-live": "polite" });
+    // A step button stays focusable at the limit (aria-disabled, not
+    // disabled), so keyboard focus is not lost when the count reaches 0 or 99.
+    const stepButton = (/** @type {number} */ delta, /** @type {string} */ label, /** @type {'plus' | 'minus'} */ glyph) =>
+      /** @type {HTMLButtonElement} */ (
+        h("button", { type: "button", class: "button stepper-button", "aria-label": label, title: label, onclick: () => commit(clampOwned(Number(input.value)) + delta, true) }, icon(glyph))
+      );
+    const less = stepButton(-1, t("gear.oneLess", { decoration: name }), "minus");
+    const more = stepButton(1, t("gear.oneMore", { decoration: name }), "plus");
+    const renderSteps = (/** @type {number} */ n) => {
+      less.setAttribute("aria-disabled", String(n <= 0));
+      more.setAttribute("aria-disabled", String(n >= MAX_OWNED));
+    };
+    /**
+     * Saves a typed or stepped count and updates the row in place. An
+     * unchanged count (a tap at the limit, the same number typed again) is
+     * not saved again.
+     * @param {number} value
+     * @param {boolean} stepped
+     */
+    const commit = (value, stepped) => {
+      const n = clampOwned(value);
+      input.value = String(n);
+      renderStock(n);
+      renderSteps(n);
+      if (stepped) spoken.textContent = new Intl.NumberFormat(locale).format(n);
+      if ((gear().decorations[deco.id] ?? 0) === n) return;
+      const decorations = { ...gear().decorations };
+      if (n > 0) decorations[deco.id] = n;
+      else delete decorations[deco.id];
+      save({ ...gear(), decorations });
+    };
     row.append(
       slotGlyphs([deco.size], slotLabel),
-      h("span", { class: "gear-name" }, decoName(deco.id), h("span", { class: "deco-stock", id: stockId }, skillLine, enoughLine)),
-      input,
+      h("span", { class: "gear-name" }, name, h("span", { class: "deco-stock", id: stockId }, skillLine, enoughLine)),
+      h("span", { class: "stepper" }, less, input, more, spoken),
     );
-    renderStock(gear().decorations[deco.id] ?? 0);
+    const owned = gear().decorations[deco.id] ?? 0;
+    renderStock(owned);
+    renderSteps(owned);
     return row;
   };
   function renderDecorations() {
