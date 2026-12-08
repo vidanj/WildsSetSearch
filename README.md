@@ -7,7 +7,7 @@ app on Android and Windows.
 
 **Open it:** <https://vidanj.github.io/WildsSetSearch/>
 
-**Version 1.0.** Game data: version 1.041. Results were checked in the game.
+**Version 1.0.1.** Game data: version 1.041. Results were checked in the game.
 
 ## What it does
 
