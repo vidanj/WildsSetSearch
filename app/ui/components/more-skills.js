@@ -1,7 +1,7 @@
 // @ts-check
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * more-skills.js: the "Add more skills" panel under the results.
+ * more-skills.js: the "Add more skills" panel above the results list.
  *
  * UI edge. After a search with results, one button asks the workers which
  * other skills (or one more level of a chosen skill) these sets could also
@@ -9,6 +9,11 @@
  * each with "Add", which puts it in the search form at that level; the
  * person then searches again. Skills the workers could not settle in time
  * are counted, never reported as impossible.
+ *
+ * The panel sits above the sets, so the list of skills that fit starts
+ * closed (it can be long, and would push the sets down): a "Show the N
+ * skills" button (aria-expanded, like a set's "Details") opens and closes
+ * it. Each new check starts closed again.
  *
  * Entry point: renderMoreSkills(ctx) -> HTMLElement
  *
@@ -31,7 +36,22 @@ export function renderMoreSkills(ctx) {
 
   const run = /** @type {HTMLButtonElement} */ (h("button", { type: "button", class: "button", onclick: () => ctx.actions.findMoreSkills() }, t("more.run")));
   const status = h("p", { class: "meta", role: "status" });
-  const list = h("div", { class: "more-list" });
+  const list = h("div", { class: "more-list", id: "more-list", hidden: true });
+  const toggle = /** @type {HTMLButtonElement} */ (
+    h("button", { type: "button", class: "button more-toggle", "aria-expanded": "false", "aria-controls": "more-list", hidden: true })
+  );
+  let open = false;
+  let fits = 0;
+  const showList = () => {
+    list.hidden = !open || fits === 0;
+    toggle.hidden = fits === 0;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.textContent = open ? t("more.hide") : plural(t, locale, "more.show", fits);
+  };
+  toggle.addEventListener("click", () => {
+    open = !open;
+    showList();
+  });
 
   /** @param {import('../../core/solver/more-skills.js').MoreSkill} item */
   const option = (item) => {
@@ -58,6 +78,9 @@ export function renderMoreSkills(ctx) {
     run.disabled = more.status === "running";
     const yes = more.items.filter((/** @type {any} */ i) => i.status === "yes");
     const unknown = more.items.filter((/** @type {any} */ i) => i.status === "unknown").length;
+    if (more.status === "idle" || more.status === "running") open = false; // each check starts closed
+    fits = yes.length;
+    showList();
     if (more.status === "idle") status.textContent = t("more.help");
     else if (more.status === "running") status.textContent = t("more.running");
     else {
@@ -82,7 +105,7 @@ export function renderMoreSkills(ctx) {
     { class: "group more-skills", "aria-labelledby": "more-title" },
     h("h2", { class: "group-title", id: "more-title" }, t("more.title")),
     status,
-    h("p", {}, run),
+    h("div", { class: "actions" }, run, toggle),
     list,
   );
   refresh();

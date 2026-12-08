@@ -364,6 +364,9 @@
   "more.unknown.one": "No se pudo revisar {count} habilidad a tiempo.",
   "more.unknown.other": "No se pudieron revisar {count} habilidades a tiempo.",
   "more.timeout": "Se detuvo antes de revisar todas las habilidades.",
+  "more.show.one": "Mostrar la habilidad",
+  "more.show.other": "Mostrar las {count} habilidades",
+  "more.hide": "Ocultar la lista",
   "more.add": "Agregar {skill} a la búsqueda",
   "more.addShort": "Agregar",
   "more.added": "Agregada"

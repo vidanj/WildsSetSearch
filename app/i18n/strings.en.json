@@ -364,6 +364,9 @@
   "more.unknown.one": "{count} skill couldn't be checked in time.",
   "more.unknown.other": "{count} skills couldn't be checked in time.",
   "more.timeout": "Stopped before checking every skill.",
+  "more.show.one": "Show the skill",
+  "more.show.other": "Show the {count} skills",
+  "more.hide": "Hide the list",
   "more.add": "Add {skill} to the search",
   "more.addShort": "Add",
   "more.added": "Added"

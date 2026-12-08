@@ -3,10 +3,12 @@
 /**
  * results.js: the Results screen.
  *
- * UI edge. The current search's status (search-status.js), a sort picker
- * (core/sort.js) with a note under it for the orders that rank only the
- * sets listed, the sets as rows (components/result-row.js), and "Add
- * more skills" (components/more-skills.js). Each set's detail has "Save
+ * UI edge. The current search's status (search-status.js), "Add more
+ * skills" (components/more-skills.js), a sort picker (core/sort.js) with a
+ * note under it for the orders that rank only the sets listed, and the sets
+ * as rows (components/result-row.js). "Add more skills" sits above the list,
+ * not after it: the list grows as it scrolls (below), so anything after it
+ * stays out of reach until every set is shown. Each set's detail has "Save
  * set", which asks for a name (components/name-dialog.js) and saves the set
  * with the form its search ran with (core/saved.js), for the Saved screen.
  *
@@ -170,10 +172,10 @@ export function renderResults(ctx) {
     { class: "pane", "data-pane": "results", "aria-labelledby": "title-results" },
     h("h1", { class: "screen-title", id: "title-results", tabindex: "-1" }, t("results.title")),
     status,
+    renderMoreSkills(ctx),
     toolbar,
     list,
     h("p", {}, more),
-    renderMoreSkills(ctx),
   );
   refresh();
   bindToStore(pane, session, refresh);

@@ -702,6 +702,10 @@
 
 /* Add more skills */
 
+.more-toggle[aria-expanded="true"] {
+  border-color: var(--ember-mark);
+}
+
 .more-items {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
