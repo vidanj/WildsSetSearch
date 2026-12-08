@@ -12,6 +12,9 @@
  *     that only exists at size 3; weapon decorations that all give two skills;
  *   - craftable charms; owned talismans mixing armor and weapon skills, with
  *     armor slots and sometimes a weapon slot;
+ *   - sometimes (40%) a full armor set (series fullSet, like Akuma α): one
+ *     strong piece per part, usually carrying the group +1, that may only be
+ *     used all together; filters can pick its pieces like any others;
  *   - limited decoration inventory, include/exclude/rarity filters, and the
  *     Gogma option.
  * Every dataset goes through the real loader (loadData), so it is valid by
@@ -20,6 +23,7 @@
  * Requests come in three flavors:
  *   planted  levels a random complete build (inside the filters) already has
  *            without decorations or talisman, so that build is an answer;
+ *            it is single pieces, or (30%) the whole full armor set;
  *            `guaranteed` is true unless the filters left a part empty
  *   near     a planted request with one level raised by one (often impossible)
  *   random   random skills and levels
@@ -134,6 +138,33 @@ export function generateData(rand, options = {}) {
     };
   });
 
+  // Sometimes a full armor set, drawn last. Its pieces are strong (good slots
+  // and defense), so a solver that let them dominate single pieces would lose
+  // answers the brute force finds.
+  if (chance(rand, 0.4)) {
+    const rarity = 1 + int(rand, 8);
+    series.push({ id: "full", gameId: 199, rarity, fullSet: true });
+    for (const part of PARTS) {
+      /** @type {[string, number][]} */
+      const pieceSkills = shuffle(rand, armorSkills)
+        .slice(0, int(rand, 3))
+        .map((skill) => [skill.id, 1 + int(rand, Math.min(2, skill.max))]);
+      if (chance(rand, 0.7)) pieceSkills.push(["g0", 1]);
+      if (chance(rand, 0.2)) pieceSkills.push([pick(rand, setSkills).id, 1]);
+      const base = 20 + int(rand, 15);
+      armor.push({
+        id: `${part}-full`,
+        series: "full",
+        part,
+        rarity,
+        def: [base, base + int(rand, 15)],
+        res: Array.from({ length: 5 }, () => int(rand, 7) - 3),
+        slots: randomSlots(rand, 1 + int(rand, 3)),
+        skills: pieceSkills,
+      });
+    }
+  }
+
   const core = {
     schema: 1,
     gameVersion: "test",
@@ -225,19 +256,35 @@ export function generateRequest(rand, data) {
       ];
     }),
   );
-  const everyPartHasPieces = data.limits.parts.every((part) => pools[part].length > 0);
+  // Single pieces per part, and the full armor sets whose pieces all passed the filters.
+  const isFull = (/** @type {import('../../app/core/types.js').ArmorPiece} */ p) => data.byId.series.get(p.series)?.fullSet === true;
+  const single = Object.fromEntries(data.limits.parts.map((part) => [part, pools[part].filter((p) => !isFull(p))]));
+  const wholeSets = data.series
+    .filter((s) => s.fullSet && data.limits.parts.every((part) => pools[part].some((p) => p.series === s.id)))
+    .map((s) => s.id);
 
   const flavor = pick(rand, ["planted", "planted", "near", "random"]);
   /** @type {Record<string, number>} */
   let skills = {};
+  let plantable = data.limits.parts.every((part) => single[part].length > 0);
   if (flavor === "random") {
     for (const skill of shuffle(rand, data.skills).slice(0, 1 + int(rand, 3))) {
       skills[skill.id] = 1 + int(rand, skill.max);
     }
   } else {
     // Plant: evaluate one random complete build (inside the filters) and ask for part of what it has.
+    // A full armor set is planted whole, never mixed with single pieces.
+    const whole = wholeSets.length > 0 && chance(rand, 0.3) ? pick(rand, wholeSets) : null;
+    if (whole) plantable = true;
     const armor = Object.fromEntries(
-      data.limits.parts.map((part) => [part, pools[part].length ? pick(rand, pools[part]).id : data.armorByPart[part][0].id]),
+      data.limits.parts.map((part) => [
+        part,
+        whole
+          ? /** @type {import('../../app/core/types.js').ArmorPiece} */ (pools[part].find((p) => p.series === whole)).id
+          : single[part].length
+            ? pick(rand, single[part]).id
+            : data.armorByPart[part][0].id,
+      ]),
     );
     const result = evaluateBuild({ weapon, armor, talisman: null, decorations: {} }, data, options);
     const reached = Object.entries(result.skills).filter(([, s]) => s.level > 0);
@@ -252,6 +299,6 @@ export function generateRequest(rand, data) {
   return {
     request: { skills, weapon, talismans, decorations, filters, options },
     flavor,
-    guaranteed: flavor === "planted" && everyPartHasPieces,
+    guaranteed: flavor === "planted" && plantable,
   };
 }

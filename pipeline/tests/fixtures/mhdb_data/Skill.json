@@ -3177,6 +3177,69 @@
     "icon_id": 1
   },
   {
+    "game_id": 4554,
+    "names": {
+      "ja": "拳を極めし者",
+      "en": "Master of the Fist",
+      "fr": "Le Maître du poing",
+      "it": "Maestro del pugno",
+      "de": "Meister der Faust",
+      "es": "Maestro del puño",
+      "ru": "Мастер кулака",
+      "pl": "Mistrz pięści",
+      "pt-BR": "Mestre do Punho",
+      "ko": "권의 극에 달한 자",
+      "zh-Hant": "拳法的極意者",
+      "zh-Hans": "拳之极者",
+      "ar": "ملك القبضات",
+      "th": "ปรมาจารย์หมัด",
+      "es-419": "Maestro del puño"
+    },
+    "ranks": [
+      {
+        "level": 1,
+        "descriptions": {
+          "ja": "特殊アクションの威力が強化される。\r\nドライブインパクトで相殺が可能になり\r\n成功すると一定時間さらに強化される。",
+          "en": "Increases power of special actions.\r\nDrive Impacts can trigger offset attacks.\r\nFurther increases power of offset attacks.",
+          "fr": "Actions spéciales renforcées. Les Drive\r\nImpacts peuvent neutraliser. Après une\r\nNeutralisation, augmente la puissance.",
+          "it": "Aumenta la potenza delle mosse speciali.\r\nIl Drive Impact può attivare attacchi\r\ndi reazione. Aumenta la potenza degli\r\nattacchi di reazione.",
+          "de": "Steigert die Kraft von Spezialaktionen.\r\nDrive Impacts lösen Gegenstoß-Angriffe\r\naus. Bei Erfolgt steigt Kraft kurzzeitig.",
+          "es": "Aumenta el poder de los ataques especiales:\r\nLos Drive Impact lanzan ataques interceptores.\r\nAumenta más el poder de ataques interceptores.",
+          "ru": "Повышает силу особых действий.\r\nDrive Impact может парировать атаки.\r\nПарирование даёт дополн. усиление.",
+          "pl": "Zwiększa siłę specjalnych działań. Drive\r\nImpact mogą wywołać ataki przełamujące,\r\ndodatkowo zwiększając ich siłę.",
+          "pt-BR": "Aumenta o poder das ações especiais.\r\nO Drive Impact causa ataque inibidor,\r\nque melhora mais quando acertado.",
+          "ko": "특수 액션의 위력이 강화된다.\r\n드라이브 임팩트로 상쇄할 수 있고\r\n성공하면 일정 시간 더 강화된다.",
+          "zh-Hant": "強化特殊動作的威力，對動力衝擊追加\r\n抵消效果，並於成功連消帶打後於一定\r\n時間內再度強化",
+          "zh-Hans": "强化特殊动作的威力，可通过斗气迸放\r\n抵消，成功后一定时间内将获得进一步\r\n强化。",
+          "ar": "تزيد من قوة الحركات المميزة.\r\nيمكن لـ Drive Impacts شن هجمات مبطِلة،\r\nوالتي بدورها ستزيد قوة الهجمات المبطِلة أكثر.",
+          "th": "เพิ่มพลังโจมตีของท่าพิเศษ ไดรฟ์\r\nอิมแพคก่อให้เกิดการโจมตีปัดป้อง\r\nเพิ่มพลังของการโจมตีปัดป้องขึ้นอีก",
+          "es-419": "El poder de las acciones especiales\r\naumentará. Los Drive Impacts activan\r\nataques compensados. Los ataques\r\ncompensados aumentan el poder aún más."
+        },
+        "names": {
+          "ja": "殺意の波動",
+          "en": "Satsui no Hado",
+          "fr": "Satsui no Hado",
+          "it": "Satsui no Hado",
+          "de": "Satsui no Hado",
+          "es": "Satsui no Hado",
+          "ru": "Satsui no Hado",
+          "pl": "Satsui no Hado",
+          "pt-BR": "Satsui no Hado",
+          "ko": "살의의 파동",
+          "zh-Hant": "殺意波動",
+          "zh-Hans": "杀意之波动",
+          "ar": "Satsui no Hado",
+          "th": "ซัตสึอิ โนะ ฮาโด",
+          "es-419": "Satsui no Hado"
+        },
+        "set_pieces_required": 3
+      }
+    ],
+    "kind": "group",
+    "icon": "group",
+    "icon_id": 13
+  },
+  {
     "game_id": 5590,
     "names": {
       "ja": "巨戟龍の黙示録",

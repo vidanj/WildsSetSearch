@@ -271,6 +271,7 @@
   "pieces.only": "Only these",
   "pieces.never": "Never",
   "pieces.rarity": "Rarity {rarity}",
+  "pieces.fullSet": "Full armor set: used only with all five pieces",
   "pieces.rules.one": "{count} rule",
   "pieces.rules.other": "{count} rules",
   "pieces.clear": "Clear all rules",

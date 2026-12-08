@@ -187,7 +187,7 @@
 {"id":"ajarakan","gameId":1254402048,"rarity":3},
 {"id":"ajarakan-alpha","gameId":1905422464,"rarity":6},
 {"id":"ajarakan-beta","gameId":1354790272,"rarity":6},
-{"id":"akuma-alpha","gameId":3633,"rarity":6},
+{"id":"akuma-alpha","gameId":3633,"rarity":6,"fullSet":true},
 {"id":"alloy","gameId":7,"rarity":1},
 {"id":"alloy-alpha","gameId":-1862504960,"rarity":5},
 {"id":"amstrigian-alpha","gameId":16685,"rarity":5},

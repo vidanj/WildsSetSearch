@@ -62,9 +62,12 @@ def render_report(
     kinds = collections.Counter(s["kind"] for s in core.get("skills", []))
     rows = [(f"skills.{k}", kinds.get(k, 0)) for k in ("armor", "weapon", "set", "group")]
     rows += [(name, len(core.get(name, []))) for name in ("series", "armor", "decorations", "charms", "weapons")]
+    full_sets = sorted(s["id"] for s in core.get("series", []) if s.get("fullSet") is True)
+    rows.insert(rows.index(("series", len(core.get("series", [])))) + 1, ("series.fullSet", len(full_sets)))
     for key, count in rows:
         expected = overrides.expected_counts.get(key)
         out.append(f"| {key} | {count} | {expected if expected is not None else ''} |")
+    out += ["", f"**Full armor sets** (equipped only whole): {', '.join(f'`{i}`' for i in full_sets) if full_sets else 'none'}."]
 
     out += ["", "## Validation", ""]
     if not issues:

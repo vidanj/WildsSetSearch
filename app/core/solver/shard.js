@@ -9,7 +9,8 @@
  * so branches are talisman × first-part classes, and × the second part's
  * classes too when that gives fewer than 8 branches per worker. Worker j
  * takes branches j, j + W, j + 2W, ...: neighbouring branches (often similar
- * cost) go to different workers.
+ * cost) go to different workers. Each full armor set adds one branch per
+ * talisman (search.js checks it as one combination), after the others.
  *
  * The branches of one Problem partition the search exactly: their union is
  * the whole search, and no two overlap (tests/shards.test.js).
@@ -39,7 +40,8 @@ export function makeBranches(problem, workers) {
     const classes = problem.parts[pos].classes;
     branches = branches.flatMap((b) => classes.map((_, c) => ({ talisman: b.talisman, prefix: [...b.prefix, c] })));
   }
-  return branches;
+  const whole = problem.talismans.flatMap((_, talisman) => problem.fullSets.map((_, fullSet) => ({ talisman, prefix: [], fullSet })));
+  return [...branches, ...whole];
 }
 
 /**

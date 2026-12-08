@@ -2661,6 +2661,349 @@
     "model_id": 92
   },
   {
+    "game_id": 3633,
+    "names": {
+      "ja": "豪鬼α",
+      "en": "Akuma α",
+      "fr": "Akuma α",
+      "it": "Akuma α",
+      "de": "Akuma-Set α",
+      "es": "Akuma α",
+      "ru": "Akuma α",
+      "pl": "Akuma α",
+      "pt-BR": "Akuma α",
+      "ko": "고우키α",
+      "zh-Hant": "豪鬼α",
+      "zh-Hans": "豪鬼α",
+      "ar": "Akuma α",
+      "th": "อาคุมะ α",
+      "es-419": "Akuma α"
+    },
+    "rarity": 6,
+    "set_bonus": null,
+    "set_bonus_id": null,
+    "group_bonus": {
+      "skill_id": 4554,
+      "ranks": [
+        {
+          "pieces": 3,
+          "skill_level": 1
+        }
+      ]
+    },
+    "group_bonus_id": 4554,
+    "pieces": [
+      {
+        "kind": "head",
+        "names": {
+          "ja": "鬼の数珠α",
+          "en": "Demon Prayer Beads α",
+          "fr": "Chapelet du démon α",
+          "it": "Juzu demoniaco α",
+          "de": "Dämonen-Gebetskette α",
+          "es": "Cuentas de oración Akuma α",
+          "ru": "Молитвенные чётки демона α",
+          "pl": "Różaniec demona α",
+          "pt-BR": "Contas do Demônio α",
+          "ko": "귀신의 염주α",
+          "zh-Hant": "鬼之念珠α",
+          "zh-Hans": "鬼之念珠α",
+          "ar": "عقد خرز الشيطان α",
+          "th": "ลูกประคำปีศาจ α",
+          "es-419": "Cuentas de demonio α"
+        },
+        "descriptions": {
+          "ja": "己が拳を極めんため、その高みを\r\n睨み続ける修羅が纏う数珠。\r\n（ワンセット防具）",
+          "en": "Prayer beads worn by a demon\r\nof combat who burns to become\r\nthe ultimate master of the fist.\r\n(Full Armor Set)",
+          "fr": "Chapelet porté par un démon\r\ndu combat qui brûle de devenir\r\nle maître ultime du poing.\r\n(Ensemble complet)",
+          "it": "Juzu di un combattente demoniaco,\r\nche arde per diventare maestro\r\ndel pugno.\r\n(Set di armatura completo)",
+          "de": "Gebetskette eines Kampf-\r\ndämons, der der ultimative\r\nMeister der Faust werden will.\r\n(Komplettes Rüstungsset)",
+          "es": "Cuentas de oración de un demonio\r\nde la lucha que arde en deseos de\r\nser el maestro definitivo del puño.\r\n(Set de armadura completa)",
+          "ru": "Чётки демона боёв, пылающего\r\nжаждой стать величайшим\r\nмастером кулака.\r\n(Единый комплект доспехов.)",
+          "pl": "Różaniec modlitewny noszony\r\nprzez demona walki, który\r\npragnie zostać mistrzem pięści.\r\n(Pełny pancerz).",
+          "pt-BR": "As contas de oração de um demônio\r\ndo combate que deseja se tornar\r\no mestre supremo dos punhos.\r\n(Conjunto Completo de Armadura)",
+          "ko": "권의 극에 달하고자\r\n높은 경지를 노리는\r\n수라가 두른 염주.\r\n(원세트 방어구)",
+          "zh-Hant": "修羅所穿戴的佛珠。他為鍛鍊拳法至\r\n登峰造極之境，不斷邁向高處。\r\n（整套防具）",
+          "zh-Hans": "修罗佩戴的念珠。他追求武道之极\r\n致，终其一生凝望顶点。\r\n（整套防具）",
+          "ar": "مسبحة تعود لشيطان مقاتل\r\nيتوقد شغفًا ليصبح السيد الأعظم\r\nفي فنون القتال اليدوية.\r\n(مجموعة الدروع الكاملة)",
+          "th": "ลูกประคำที่สวมใส่โดยปีศาจ\r\nแห่งการต่อสู้ ผู้กระหายที่จะเป็น\r\nสุดยอดปรมาจารย์หมัด\r\n(เกราะครบชุด)",
+          "es-419": "Las cuentas de un demonio de\r\nlucha que arde por convertirse\r\nen el maestro definitivo del puño.\r\n(Set de armadura completo)"
+        },
+        "defense": {
+          "base": 48,
+          "max": 80
+        },
+        "resistances": {
+          "fire": 3,
+          "water": -2,
+          "thunder": 0,
+          "ice": -2,
+          "dragon": 3
+        },
+        "slots": [
+          2,
+          2,
+          1
+        ],
+        "skills": {
+          "4554": 1,
+          "1470960256": 1
+        },
+        "crafting": {
+          "price": 25000,
+          "inputs": {
+            "370": 3,
+            "373": 1,
+            "781": 5
+          }
+        }
+      },
+      {
+        "kind": "chest",
+        "names": {
+          "ja": "鬼の外衣α",
+          "en": "Demon Garb α",
+          "fr": "Habit du démon α",
+          "it": "Veste demoniaca α",
+          "de": "Dämonengewand α",
+          "es": "Atuendo demoníaco α",
+          "ru": "Одеяние демона α",
+          "pl": "Szata demona α",
+          "pt-BR": "Vestes do Demônio α",
+          "ko": "귀신의 겉옷α",
+          "zh-Hant": "鬼之外衣α",
+          "zh-Hans": "鬼之外衣α",
+          "ar": "رداء الشيطان α",
+          "th": "อาภรณ์ปีศาจ α",
+          "es-419": "Atuendo demoníaco α"
+        },
+        "descriptions": {
+          "ja": "己が拳を極めんため、天を掲げて\r\n仁王の如く立つ修羅が纏う外衣。\r\n（ワンセット防具）",
+          "en": "Garb worn by a demon of\r\ncombat who bears the weight\r\nof heaven on his back.\r\n(Full Armor Set)",
+          "fr": "Habit d'un démon du combat\r\nqui porte le poids des cieux sur\r\nson dos. (Ensemble complet)",
+          "it": "Veste di un combattente\r\ndemoniaco che porta\r\nil peso del cielo sulle spalle.\r\n(Set di armatura completo)",
+          "de": "Gewand eines Kampfdämons,\r\nder das Gewicht des Himmels\r\nauf den Schultern trägt.\r\n(Komplettes Rüstungsset)",
+          "es": "El atuendo de un demonio de\r\nla lucha que carga con el peso\r\ndel cielo sobre sus espaldas.\r\n(Set de armadura completa)",
+          "ru": "Одеяние демона боёв, несущего\r\nна спине бремя небес.\r\n(Единый комплект доспехов.)",
+          "pl": "Szata noszona przez demona\r\nwalki, który dźwiga na ramionach\r\nciężar nieba.\r\n(Pełny pancerz).",
+          "pt-BR": "As vestes de um demônio que\r\nleva nas costas o peso dos céus.\r\n(Conjunto Completo de Armadura)",
+          "ko": "권의 극에 달하고자\r\n인왕처럼 하늘을 향해 우뚝 선\r\n수라가 입는 겉옷.\r\n(원세트 방어구)",
+          "zh-Hant": "修羅所身穿的外衣。他為鍛鍊拳法至\r\n登峰造極之境，頂天立地猶如仁王。\r\n（整套防具）",
+          "zh-Hans": "修罗穿着的上衣。他追求武道之极\r\n致，顶天立地岿然不动。\r\n（整套防具）",
+          "ar": "رداء لشيطان مقاتل يحمل\r\nعلى ظهره ثقل السماء.\r\n(مجموعة الدروع الكاملة)",
+          "th": "อาภรณ์ที่สวมใส่โดยปีศาจ\r\nแห่งการต่อสู้ ผู้แบกรับภาระ\r\nแห่งสวรรค์ไว้บนแผ่นหลัง\r\n(เกราะครบชุด)",
+          "es-419": "El atuendo de un demonio de\r\nlucha que carga con el peso\r\ndel cielo sobre sus espaldas.\r\n(Set de armadura completo)"
+        },
+        "defense": {
+          "base": 48,
+          "max": 80
+        },
+        "resistances": {
+          "fire": 3,
+          "water": -2,
+          "thunder": 0,
+          "ice": -2,
+          "dragon": 3
+        },
+        "slots": [
+          3,
+          1
+        ],
+        "skills": {
+          "4554": 1,
+          "422666624": 3
+        },
+        "crafting": {
+          "price": 25000,
+          "inputs": {}
+        }
+      },
+      {
+        "kind": "arms",
+        "names": {
+          "ja": "鬼の荒縄α",
+          "en": "Demon Arm Wraps α",
+          "fr": "Gants du démon α",
+          "it": "Fasce demoniache α",
+          "de": "Dämonenbandagen α",
+          "es": "Vendaje demoníaco α",
+          "ru": "Наручные повязки демона α",
+          "pl": "Owijki na ręce demona α",
+          "pt-BR": "Ataduras do Demônio α",
+          "ko": "귀신의 밧줄α",
+          "zh-Hant": "鬼之荒繩α",
+          "zh-Hans": "鬼之草绳α",
+          "ar": "أربطة ذراع الشيطان α",
+          "th": "ผ้าพันแขนปีศาจ α",
+          "es-419": "Guardabrazos demoníacos α"
+        },
+        "descriptions": {
+          "ja": "己が拳を極めんため、殺意の波動を\r\n宿し、握り込んだ修羅が纏う荒縄。\r\n（ワンセット防具）",
+          "en": "Arm wraps worn by a demon of\r\ncombat that contain the malefic\r\npowers of the Satsui no Hado.\r\n(Full Armor Set)",
+          "fr": "Protections faites de cordes\r\nqui renferment les pouvoirs\r\nmaléfiques du Satsui no Hado.\r\n(Ensemble complet)",
+          "it": "Fasce di un combattente\r\ndemoniaco infuse dei poteri\r\nmalefici del Satsui no Hado.\r\n(Set di armatura completo)",
+          "de": "Bandagen eines Kampfdämons,\r\nin denen die bösartigen Kräfte\r\ndes Satsui no Hado stecken.\r\n(Komplettes Rüstungsset)",
+          "es": "Vendas para los brazos de un demonio\r\nde la lucha que posee los poderes\r\nmalvados del Satsui no Hado.\r\n(Set de armadura completa)",
+          "ru": "Наручные повязки демона боёв,\r\nв которых заключены зловещие\r\nсилы Satsui no Hado.\r\n(Единый комплект доспехов.)",
+          "pl": "Owijki noszone na rękach przez\r\ndemona walki, które kryją w sobie\r\nzgubne moce Satsui no Hado.\r\n(Pełny pancerz).",
+          "pt-BR": "Ataduras de braço de um demônio\r\ndo combate que contêm o poder\r\nmaligno do Satsui no Hado.\r\n(Conjunto Completo de Armadura)",
+          "ko": "권의 극에 달하고자\r\n살의의 파동을 품은\r\n수라가 두른 밧줄.\r\n(원세트 방어구)",
+          "zh-Hant": "修羅所穿戴的荒繩。他為鍛鍊拳法至\r\n登峰造極之境，將殺意波動融入雙\r\n拳。（整套防具）",
+          "zh-Hans": "修罗佩戴的粗草绳。他追求武道之\r\n极致，紧握的双拳溢出杀意之波动。\r\n（整套防具）",
+          "ar": "لفائف ذراع لشيطان مقاتل\r\nتحتوي على القوى الشريرة\r\nلطاقة Satsui no Hado.\r\n(مجموعة الدروع الكاملة)",
+          "th": "ผ้าพันแขนที่สวมใส่โดยปีศาจ\r\nแห่งการต่อสู้ อัดแน่นไปด้วยพลัง\r\nซัตสึอิ โนะ ฮาโดที่ร้ายกาจ\r\n(เกราะครบชุด)",
+          "es-419": "Guardabrazos de un demonio\r\nde lucha que posee los poderes\r\nmaléficos de Satsui no Hado.\r\n(Set de armadura completo)"
+        },
+        "defense": {
+          "base": 48,
+          "max": 80
+        },
+        "resistances": {
+          "fire": 3,
+          "water": -2,
+          "thunder": 0,
+          "ice": -2,
+          "dragon": 3
+        },
+        "slots": [
+          2,
+          2,
+          1
+        ],
+        "skills": {
+          "4554": 1,
+          "1470960256": 1
+        },
+        "crafting": {
+          "price": 25000,
+          "inputs": {}
+        }
+      },
+      {
+        "kind": "waist",
+        "names": {
+          "ja": "鬼の腰巻α",
+          "en": "Demon Belt α",
+          "fr": "Ceinture du démon α",
+          "it": "Cintura demoniaca α",
+          "de": "Dämonengürtel α",
+          "es": "Cinturón demoníaco α",
+          "ru": "Пояс демона α",
+          "pl": "Pas demona α",
+          "pt-BR": "Faixa do Demônio α",
+          "ko": "귀신의 허리띠α",
+          "zh-Hant": "鬼之腰帶α",
+          "zh-Hans": "鬼之腰带α",
+          "ar": "حزام الشيطان α",
+          "th": "สายรัดเอวปีศาจ α",
+          "es-419": "Cinturón demoníaco α"
+        },
+        "descriptions": {
+          "ja": "己が拳を極めんため、数多の死闘を\r\n求めて身を投じる修羅が纏う腰巻。\r\n（ワンセット防具）",
+          "en": "The belt worn by a demon\r\nof combat who lives for\r\nbrutal duels to the death.\r\n(Full Armor Set)",
+          "fr": "Ceinture portée par un démon\r\ndu combat qui ne vit que pour\r\nles duels brutaux à mort.\r\n(Ensemble complet)",
+          "it": "Cintura di un combattente\r\ndemoniaco che vive\r\nper brutali duelli mortali.\r\n(Set di armatura completo)",
+          "de": "Gürtel eines Kampfdämons,\r\nder für brutale Kämpfe bis\r\nzum Tod lebt.\r\n(Komplettes Rüstungsset)",
+          "es": "El cinturón de un demonio\r\nde la lucha que vive para los\r\nduelos brutales a muerte.\r\n(Set de armadura completa)",
+          "ru": "Пояс демона боёв, живущего\r\nбезжалостными поединками\r\nнасмерть.\r\n(Единый комплект доспехов.)",
+          "pl": "Pas noszony przez demona\r\nwalki, który żyje dla brutalnych\r\npojedynków na śmierć i życie.\r\n(Pełny pancerz).",
+          "pt-BR": "O cinturão de um demônio do\r\ncombate que vive por duelos\r\nbrutais até a morte.\r\n(Conjunto Completo de Armadura)",
+          "ko": "권의 극에 달하고자\r\n수많은 사투를 벌인\r\n수라가 두른 허리띠.\r\n(원세트 방어구)",
+          "zh-Hant": "修羅所穿戴的腰帶。他為鍛鍊拳法至\r\n登峰造極之境，屢次投身於死鬥。\r\n（整套防具）",
+          "zh-Hans": "修罗佩戴的腰带。他追求武道之极\r\n致，投身无数的死斗。\r\n（整套防具）",
+          "ar": "حزام لشيطان مقاتل يعيش من\r\nأجل مبارزات وحشية حتى الموت.\r\n(مجموعة الدروع الكاملة)",
+          "th": "สายรัดเอวที่สวมใส่โดยปีศาจ\r\nแห่งการต่อสู้ ผู้มีชีวิตเพื่อ\r\nต่อสู้ไปจนวันตาย\r\n(เกราะครบชุด)",
+          "es-419": "El cinturón de un demonio de\r\nlucha que vive para los duelos\r\nbrutales a muerte.\r\n(Set de armadura completo)"
+        },
+        "defense": {
+          "base": 48,
+          "max": 80
+        },
+        "resistances": {
+          "fire": 3,
+          "water": -2,
+          "thunder": 0,
+          "ice": -2,
+          "dragon": 3
+        },
+        "slots": [
+          3,
+          1
+        ],
+        "skills": {
+          "4554": 1,
+          "144660544": 2
+        },
+        "crafting": {
+          "price": 25000,
+          "inputs": {}
+        }
+      },
+      {
+        "kind": "legs",
+        "names": {
+          "ja": "鬼の下穿α",
+          "en": "Demon Pants α",
+          "fr": "Pantalon du démon α",
+          "it": "Pantaloni demoniaci α",
+          "de": "Dämonenhose α",
+          "es": "Pantalones demoníacos α",
+          "ru": "Штаны демона α",
+          "pl": "Spodnie demona α",
+          "pt-BR": "Calças do Demônio α",
+          "ko": "귀신의 하의α",
+          "zh-Hant": "鬼之下裝α",
+          "zh-Hans": "鬼之下装α",
+          "ar": "سروال الشيطان α",
+          "th": "กางเกงปีศาจ α",
+          "es-419": "Pantalones demoníacos α"
+        },
+        "descriptions": {
+          "ja": "己が拳を極めんため、神の領域をも\r\n踏み越える修羅が纏う下穿。\r\n（ワンセット防具）",
+          "en": "Pants worn by a demon\r\nof combat who treads through\r\neven the holiest of domains.\r\n(Full Armor Set)",
+          "fr": "Pantalon porté par un démon du\r\ncombat qui foule les domaines les\r\nplus sacrés. (Ensemble complet)",
+          "it": "Calzoni di un combattente\r\ndemoniaco che profana\r\nanche i territori più sacri.\r\n(Set di armatura completo)",
+          "de": "Hose eines Kampfdämons,\r\nder selbst durch die\r\nheiligsten Gefilde schreitet.\r\n(Komplettes Rüstungsset)",
+          "es": "Pantalones de un demonio de\r\nla lucha que camina incluso\r\nen los dominios más sagrados.\r\n(Set de armadura completa)",
+          "ru": "Штаны демона боёв, что без\r\nколебаний пересекает даже\r\nсамые священные границы.\r\n(Единый комплект доспехов.)",
+          "pl": "Spodnie noszone przez demona\r\nwalki, który przemierza\r\nnawet najświętsze krainy.\r\n(Pełny pancerz).",
+          "pt-BR": "As calças de um demônio do\r\ncombate que atravessa até\r\no mais sagrado dos domínios.\r\n(Conjunto Completo de Armadura)",
+          "ko": "권의 극에 달하고자\r\n신의 영역까지 넘어선\r\n수라가 입는 하의.\r\n(원세트 방어구)",
+          "zh-Hant": "修羅所身穿的下裝。他為鍛鍊拳法至\r\n登峰造極之境，連神之領域也不惜跨\r\n越。（整套防具）",
+          "zh-Hans": "修罗穿着的下装。他追求武道之极\r\n致，纵使神之领域亦勇往直前。\r\n（整套防具）",
+          "ar": "سروال لشيطان مقاتل يجوب\r\nحتى أقدس الأراضي دون تردد.\r\n(مجموعة الدروع الكاملة)",
+          "th": "กางเกงที่สวมใส่โดยปีศาจ\r\nแห่งการต่อสู้ ผู้เคยท่องโลก\r\nไปเหยียบดินแดนศักดิ์สิทธิ์\r\n(เกราะครบชุด)",
+          "es-419": "Pantalón usado por un demonio\r\nde lucha que anda incluso\r\npor los dominios más sagrados.\r\n(Set de armadura completo)"
+        },
+        "defense": {
+          "base": 48,
+          "max": 80
+        },
+        "resistances": {
+          "fire": 3,
+          "water": -2,
+          "thunder": 0,
+          "ice": -2,
+          "dragon": 3
+        },
+        "slots": [
+          2,
+          2,
+          1
+        ],
+        "skills": {
+          "4554": 1,
+          "1470960256": 1
+        },
+        "crafting": {
+          "price": 25000,
+          "inputs": {}
+        }
+      }
+    ],
+    "model_id": 70
+  },
+  {
     "game_id": 4066,
     "names": {
       "ja": "ゴグβ",

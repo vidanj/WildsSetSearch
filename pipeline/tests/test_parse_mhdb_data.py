@@ -68,6 +68,12 @@ class TestParseFixtures(unittest.TestCase):
         self.assertEqual(helm.slots, (2,))
         self.assertEqual(gore.rarity, 7)  # as the source says (checked against the pinned file)
 
+    def test_full_armor_set_marker(self):
+        akuma = next(s for s in self.source.series if s.name["en"] == "Akuma α")
+        self.assertEqual([p.full_set_marker for p in akuma.pieces], [True] * 5)
+        gore = next(s for s in self.source.series if s.name["en"] == "Gore α")
+        self.assertFalse(any(p.full_set_marker for p in gore.pieces))
+
     def test_set_and_group_skills_have_no_description_but_level_texts(self):
         for skill in self.source.skills:
             if skill.kind in ("set", "group"):

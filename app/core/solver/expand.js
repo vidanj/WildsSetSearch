@@ -3,7 +3,8 @@
 /**
  * expand.js: turn class-level search results into concrete builds.
  *
- * Pure. A ClassResult names one talisman class and one class per part.
+ * Pure. A ClassResult names one talisman class and one class per part, or a
+ * full armor set (ClassResult.fullSet), whose classes hold one piece each.
  * Every member of a class has the same slots and the same capped points, so
  * every combination of members is an answer too. This yields each
  * combination as a concrete Build, with decorations placed:
@@ -59,7 +60,8 @@ function* product(lists) {
  */
 export function* expandResult(result, problem, request, weaponFitter) {
   const talismanClass = problem.talismans[result.talisman];
-  const classes = result.classes.map((c, pos) => problem.parts[pos].classes[c]);
+  const classes =
+    result.fullSet === undefined ? result.classes.map((c, pos) => problem.parts[pos].classes[c]) : problem.fullSets[result.fullSet].classes;
 
   /** @type {import('./decofit.js').Slot[]} */
   const armorSlots = [];

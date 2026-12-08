@@ -271,6 +271,7 @@
   "pieces.only": "Solo estas",
   "pieces.never": "Nunca",
   "pieces.rarity": "Rareza {rarity}",
+  "pieces.fullSet": "Set de armadura completo: solo se usa con las cinco piezas",
   "pieces.rules.one": "{count} regla",
   "pieces.rules.other": "{count} reglas",
   "pieces.clear": "Quitar todas las reglas",

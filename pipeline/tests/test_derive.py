@@ -75,6 +75,10 @@ class TestDeriveFixtures(unittest.TestCase):
         self.assertIn(["gogmapocalypse", 1], helm["skills"])
         self.assertIn(["zoh-shias-pulse", 1], helm["skills"])
 
+    def test_only_full_armor_sets_carry_full_set(self):
+        flagged = {s["id"]: s.get("fullSet") for s in self.core["series"] if "fullSet" in s}
+        self.assertEqual(flagged, {"akuma-alpha": True})
+
     def test_charms_are_craftable_ranks_without_slots(self):
         charms = {c["id"]: c for c in self.core["charms"]}
         self.assertEqual(sorted(charms), ["windproof-charm-i", "windproof-charm-ii", "windproof-charm-iii"])
@@ -121,6 +125,22 @@ class TestDeriveRules(unittest.TestCase):
         other = ArmorSeries(11, text("Other Set"), 3, (Bonus(2, ((3, 1), (5, 2))),), (replace(base.series[0].pieces[0], name=text("Hat")),))
         output = derive(replace(base, series=base.series + (other,)), real_overrides())
         self.assertIn("threshold-conflict", [i.code for i in output.issues])
+
+    def test_full_set_marker_on_every_piece_sets_full_set(self):
+        cap = replace(tiny_source().series[0].pieces[0], full_set_marker=True)
+        hat = replace(cap, part="chest", name=text("Hat"))
+        series = (replace(tiny_source().series[0], pieces=(cap, hat)),)
+        output = derive(tiny_source(series=series), real_overrides())
+        self.assertEqual(output.core["series"][0].get("fullSet"), True)
+        self.assertNotIn("mixed-full-set", [i.code for i in output.issues])
+
+    def test_full_set_marker_on_some_pieces_is_an_error(self):
+        cap = replace(tiny_source().series[0].pieces[0], full_set_marker=True)
+        hat = replace(cap, part="chest", name=text("Hat"), full_set_marker=False)
+        series = (replace(tiny_source().series[0], pieces=(cap, hat)),)
+        output = derive(tiny_source(series=series), real_overrides())
+        self.assertNotIn("fullSet", output.core["series"][0])
+        self.assertIn("mixed-full-set", [i.code for i in output.issues if i.level == "error"])
 
     def test_unknown_skill_reference_is_kept_visible_for_validate(self):
         piece = replace(tiny_source().series[0].pieces[0], skills=((99, 1),))

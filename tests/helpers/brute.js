@@ -9,6 +9,8 @@
  * bruteForce(data, request) returns every BuildKey whose armor combination
  * (one piece per part, after filters) and talisman can satisfy the request
  * with some legal placement of decorations:
+ *   - full armor sets (series fullSet): a combination with one of their
+ *     pieces must have all of them (the game equips them only whole);
  *   - set/group skills: pieces counted from armor (+ the Gogma weapon's
  *     set/group +1 when that option is on) must reach the requested
  *     level's threshold; decorations cannot add them;
@@ -158,10 +160,16 @@ export function bruteForce(data, request) {
     );
   };
 
+  // Every piece of a full armor set, or none of them.
+  const wholeOrNone = () => {
+    const fullSets = new Set(chosen.filter((p) => data.byId.series.get(p.series)?.fullSet).map((p) => p.series));
+    return [...fullSets].every((series) => chosen.every((p) => p.series === series));
+  };
+
   for (const talisman of talismans) {
     const walk = (/** @type {number} */ part) => {
       if (part === pools.length) {
-        if (check(talisman)) results.push([talisman.key, ...chosen.map((p) => p.id)].join("|"));
+        if (wholeOrNone() && check(talisman)) results.push([talisman.key, ...chosen.map((p) => p.id)].join("|"));
         return;
       }
       for (const piece of pools[part]) {

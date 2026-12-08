@@ -24,9 +24,12 @@ Rules (codes):
                         increasing, or not one per level; or thresholds on
                         another kind
   unknown-series        armor or weapon pointing at a missing series
+  bad-full-set          a series fullSet that is not true, or a full armor set
+                        whose pieces do not fill every part exactly once
   missing-name          an id without a non-empty name in a locale
   stray-name            a name for an id that does not exist
-  count-mismatch        (warning) a count differs from overrides expectedCounts
+  count-mismatch        (warning) a count differs from overrides expectedCounts;
+                        "series.fullSet" counts the series with fullSet
 
 Entry point: validate(core, names, expected_counts) -> [Issue]
 
@@ -49,6 +52,8 @@ ALLOWED_SKILL_KINDS = {
     "charms": {"armor"},
     "weapons": {"weapon"},
 }
+FLAG_COUNTS = ("fullSet",)
+"""expectedCounts keys "<collection>.<flag>" that count records with that flag true."""
 
 
 def _is_int(value, low=None, high=None) -> bool:
@@ -132,9 +137,15 @@ def validate(core: dict, names: dict[str, dict], expected_counts: dict[str, int]
                 error("level-out-of-range", where, f"{skill_id} level {level!r} (max {skill['max']})")
 
     series_ids = {s["id"] for s in core["series"]}
+    full_sets = {}
     for s in core["series"]:
         if not _is_int(s.get("rarity"), 1, 8):
             error("bad-number", f"series {s['id']}", f"rarity {s.get('rarity')!r}")
+        if "fullSet" in s:
+            if s["fullSet"] is True:
+                full_sets[s["id"]] = []
+            else:
+                error("bad-full-set", f"series {s['id']}", f"fullSet {s['fullSet']!r}")
 
     for a in core["armor"]:
         where = f"armor {a['id']}"
@@ -151,6 +162,13 @@ def validate(core: dict, names: dict[str, dict], expected_counts: dict[str, int]
             error("bad-number", where, f"rarity {a.get('rarity')!r}")
         check_slots(a.get("slots"), where)
         check_skill_refs(a.get("skills", []), where, ALLOWED_SKILL_KINDS["armor"])
+        if a.get("series") in full_sets:
+            full_sets[a["series"]].append(a.get("part"))
+
+    # A full armor set is equipped whole, so it needs exactly one piece per part.
+    for series_id, parts in sorted(full_sets.items()):
+        if sorted(map(str, parts)) != sorted(PARTS):
+            error("bad-full-set", f"series {series_id}", f"parts {sorted(map(str, parts))}")
 
     for d in core["decorations"]:
         where = f"decorations {d['id']}"
@@ -210,7 +228,10 @@ def validate(core: dict, names: dict[str, dict], expected_counts: dict[str, int]
     for key, expected in sorted((expected_counts or {}).items()):
         collection, _, kind = key.partition(".")
         records = core.get(collection, [])
-        actual = sum(1 for r in records if not kind or r.get("kind") == kind)
+        if kind in FLAG_COUNTS:
+            actual = sum(1 for r in records if r.get(kind) is True)
+        else:
+            actual = sum(1 for r in records if not kind or r.get("kind") == kind)
         if actual != expected:
             issues.append(Issue(WARNING, "count-mismatch", key, f"{actual} (expected {expected})"))
 

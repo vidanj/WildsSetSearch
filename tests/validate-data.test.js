@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import { DATA_CODES, validateData } from "../app/core/validate-data.js";
-import { validCore, validNames } from "./helpers/tiny-data.js";
+import { validCore, validNames, withFullSet } from "./helpers/tiny-data.js";
 
 /** @param {(core: any, names: any) => void} mutate */
 function codesAfter(mutate) {
@@ -105,6 +105,20 @@ describe("validateData", () => {
   test("unknown-series", () => {
     expectOnly("unknown-series", (core) => (core.armor[0].series = "nope"));
     expectOnly("unknown-series", (core) => (core.weapons[0].series = "nope-tree"));
+  });
+
+  test("bad-full-set", () => {
+    /** Adds the demon full armor set, changes it, then names everything. @param {(core: any) => void} change */
+    const fullSet = (change) => (/** @type {any} */ core, /** @type {any} */ names) => {
+      change(withFullSet(core));
+      Object.assign(names, validNames(core));
+    };
+    assert.deepEqual(codesAfter(fullSet(() => {})), [], "a full armor set with one piece per part");
+    expectOnly("bad-full-set", (core) => (/** @type {any} */ (core.series[0]).fullSet = false));
+    expectOnly("bad-full-set", (core) => (/** @type {any} */ (core.series[0]).fullSet = "yes"));
+    expectOnly("bad-full-set", (core) => (/** @type {any} */ (core.series[1]).fullSet = true)); // crew-set: arms and waist only
+    expectOnly("bad-full-set", fullSet((core) => core.armor.pop())); // no legs
+    expectOnly("bad-full-set", fullSet((core) => (core.armor.at(-1).part = "arms"))); // two arms, no legs
   });
 
   test("missing-name and stray-name", () => {

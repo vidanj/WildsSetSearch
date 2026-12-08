@@ -67,6 +67,10 @@ class ArmorPiece:
     """Slot sizes, largest first."""
     skills: SkillLevels
     """Includes the piece's set and group +1s."""
+    full_set_marker: bool = False
+    """The game's description marks the piece "(Full Armor Set)": its series
+    is equipped only whole (all parts at once). derive.py turns this into the
+    series' fullSet flag."""
 
 
 @dataclass(frozen=True)

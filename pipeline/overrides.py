@@ -6,8 +6,9 @@ primary source does not provide, or corrects it. Generated output is never
 hand-edited; a change goes here, with a reason and a source. It holds:
 
   limits              talisman limits (not in the source; marked verified or not)
-  expectedCounts      the counts observed at the pin ("skills.armor", "armor", ...);
-                      a difference is a warning, never an error
+  expectedCounts      the counts observed at the pin ("skills.armor", "armor",
+                      "series.fullSet", ...); a difference is a warning, never
+                      an error
   exclude             records to drop: {collection, gameId, [type], reason, source}
   crosscheckExplained known Kiranico differences: {section, key, kind, reason};
                       "*" matches anything

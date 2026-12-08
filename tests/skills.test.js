@@ -44,10 +44,14 @@ describe("deficits and satisfies", () => {
 
 describe("evaluateBuild agrees with levelFor (random real builds)", () => {
   const data = realData();
+  // Single pieces only: a random part of a full armor set (Akuma α) is not a legal build.
+  const single = Object.fromEntries(
+    data.limits.parts.map((part) => [part, data.armorByPart[part].filter((p) => !data.byId.series.get(p.series)?.fullSet)]),
+  );
   test("200 seeded random armor sets", () => {
     const rand = mulberry32(20261204);
     for (let run = 0; run < 200; run += 1) {
-      const armor = Object.fromEntries(data.limits.parts.map((part) => [part, pick(rand, data.armorByPart[part]).id]));
+      const armor = Object.fromEntries(data.limits.parts.map((part) => [part, pick(rand, single[part]).id]));
       const result = evaluateBuild({ weapon: { slots: [], skills: [] }, armor, talisman: null, decorations: {} }, data);
       assert.equal(result.ok, true, `seed run ${run}`);
       for (const [id, { points, level }] of Object.entries(result.skills)) {

@@ -103,12 +103,18 @@ describe("generator", () => {
     let withResults = 0;
     let total = 0;
     let copies = 0;
+    let fullSets = 0;
+    let wholeAnswers = 0;
     for (let seed = 1; seed <= 100; seed += 1) {
       const rand = mulberry32(seed);
       const { data } = generateData(rand); // throws if loadData rejects it
+      const full = data.series.filter((s) => s.fullSet);
+      assert.ok(full.length <= 1, `seed ${seed}: at most one full armor set`);
+      fullSets += full.length;
       for (const part of data.limits.parts) {
-        const pool = data.armorByPart[part];
-        assert.ok(pool.length >= 2 && pool.length <= 4, `seed ${seed}: ${part} has ${pool.length} pieces`);
+        const pool = data.armorByPart[part].filter((p) => !data.byId.series.get(p.series)?.fullSet);
+        assert.ok(pool.length >= 2 && pool.length <= 4, `seed ${seed}: ${part} has ${pool.length} single pieces`);
+        assert.equal(data.armorByPart[part].length - pool.length, full.length, `seed ${seed}: ${part} has one piece per full armor set`);
         const shapes = pool.map((p) => JSON.stringify([p.slots, p.skills]));
         if (new Set(shapes).size < shapes.length) copies += 1;
       }
@@ -122,9 +128,12 @@ describe("generator", () => {
         if (guaranteed) assert.ok(results.length > 0, `seed ${seed} request ${r}: planted request has no answer`);
         total += 1;
         if (results.length > 0) withResults += 1;
+        if (results.some((key) => key.endsWith("|head-full|chest-full|arms-full|waist-full|legs-full"))) wholeAnswers += 1;
       }
     }
     assert.ok(withResults / total > 0.4 && withResults / total < 0.95, `${withResults} of ${total} requests have answers`);
     assert.ok(copies > 20, `exact copies appear (${copies} parts)`);
+    assert.ok(fullSets > 20 && fullSets < 60, `full armor sets appear (${fullSets} of 100 datasets)`);
+    assert.ok(wholeAnswers > 5, `full armor sets answer some requests (${wholeAnswers})`);
   });
 });

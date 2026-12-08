@@ -70,6 +70,14 @@ def valid_names(core: dict) -> dict:
     return names
 
 
+def full_set(core: dict) -> dict:
+    """Makes "cap-set" a full armor set: fullSet plus one piece in every other part."""
+    core["series"][0]["fullSet"] = True
+    for part in ("chest", "arms", "waist", "legs"):
+        core["armor"].append({**core["armor"][0], "id": f"cap-{part}", "part": part, "skills": [["attack", 1]]})
+    return core
+
+
 def error_codes(core, names, counts=None):
     return sorted({i.code for i in validate(core, names, counts) if i.level == "error"})
 
@@ -171,6 +179,23 @@ class TestValidateRules(unittest.TestCase):
         core["weapons"][0]["series"] = "nope-tree"
         self.assertEqual(error_codes(core, valid_names(core)), ["unknown-series"])
 
+    def test_full_armor_set_fills_every_part(self):
+        full_set(self.core)
+        self.assertEqual(validate(self.core, valid_names(self.core)), [])
+
+    def test_bad_full_set(self):
+        for mutate in (
+            lambda c: c["series"][0].update(fullSet=False),
+            lambda c: c["series"][0].update(fullSet="yes"),
+            lambda c: c["series"][0].update(fullSet=True),  # only the head
+            lambda c: full_set(c)["armor"].pop(),  # no legs
+            lambda c: full_set(c)["armor"][-1].update(part="arms"),  # two arms, no legs
+        ):
+            with self.subTest():
+                core = valid_core()
+                mutate(core)
+                self.assertEqual(error_codes(core, valid_names(core)), ["bad-full-set"])
+
     def test_missing_name(self):
         self.names["es-419"]["armor"]["cap"] = " "
         self.assert_only("missing-name")
@@ -185,6 +210,13 @@ class TestValidateRules(unittest.TestCase):
     def test_count_mismatch_is_a_warning(self):
         issues = validate(self.core, self.names, {"skills.armor": 2, "armor": 1})
         self.assertEqual([(i.level, i.code, i.where) for i in issues], [("warning", "count-mismatch", "skills.armor")])
+
+    def test_series_full_set_count_counts_flagged_series(self):
+        self.assertEqual(validate(self.core, self.names, {"series.fullSet": 0}), [])
+        issues = validate(self.core, self.names, {"series.fullSet": 1})
+        self.assertEqual([(i.code, i.detail) for i in issues], [("count-mismatch", "0 (expected 1)")])
+        full_set(self.core)
+        self.assertEqual(validate(self.core, valid_names(self.core), {"series.fullSet": 1}), [])
 
 
 class TestValidateFixtures(unittest.TestCase):

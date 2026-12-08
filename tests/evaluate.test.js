@@ -15,7 +15,7 @@ import { describe, test } from "node:test";
 
 import { EVALUATION_CODES, evaluateBuild } from "../app/core/evaluate.js";
 import { realData } from "./helpers/real-data.js";
-import { tinyData } from "./helpers/tiny-data.js";
+import { DEMON, fullSetData, tinyData } from "./helpers/tiny-data.js";
 
 const data = tinyData();
 const FULL = { head: "cap", chest: "coat", arms: "cuffs", waist: "belt", legs: "boots" };
@@ -125,8 +125,21 @@ describe("evaluateBuild: error codes", () => {
     });
   }
 
+  test("partial-full-set: a full armor set is used whole or not at all", () => {
+    const withDemon = fullSetData();
+    const demon = Object.fromEntries(withDemon.limits.parts.map((part, i) => [part, DEMON[i]]));
+    const whole = evaluateBuild({ weapon: NO_WEAPON, armor: demon, talisman: null, decorations: {} }, withDemon);
+    assert.equal(whole.ok, true, JSON.stringify(whole.issues));
+    assert.equal(whole.skills.crew.level, 1, "crew +1 on all five pieces");
+    const mixed = evaluateBuild({ weapon: NO_WEAPON, armor: { ...FULL, head: "demon-head", arms: "demon-arms" }, talisman: null, decorations: {} }, withDemon);
+    assert.deepEqual(mixed.issues.map((i) => [i.code, i.where, i.detail]), [["partial-full-set", "series demon-set", "2 of 5 pieces"]]);
+    const alone = evaluateBuild({ weapon: NO_WEAPON, armor: { chest: "demon-chest" }, talisman: null, decorations: {} }, withDemon);
+    assert.deepEqual(codes(alone), ["partial-full-set"]);
+    assert.equal(evaluateBuild({ weapon: NO_WEAPON, armor: FULL, talisman: null, decorations: {} }, withDemon).ok, true, "no demon piece: fine");
+  });
+
   test("every declared code is exercised", () => {
-    const exercised = new Set([...cases.map(([code]) => code), "inventory-exceeded"]);
+    const exercised = new Set([...cases.map(([code]) => code), "inventory-exceeded", "partial-full-set"]);
     assert.deepEqual([...EVALUATION_CODES].sort(), [...exercised].sort());
   });
 });

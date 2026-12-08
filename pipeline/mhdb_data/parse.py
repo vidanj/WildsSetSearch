@@ -12,7 +12,9 @@ What parsing does:
   - turns {"<skill game id>": level} maps into sorted (id, level) tuples;
   - de-duplicates set/group bonus ranks (Gogmazios lists them twice);
   - expands talisman families into one record per rank;
-  - skips weapons/ files that hold no weapons (Hunting Horn songs, ...).
+  - skips weapons/ files that hold no weapons (Hunting Horn songs, ...);
+  - reads one fact from armor descriptions, the game's "(Full Armor Set)"
+    marker (FULL_SET_MARKER), and keeps no other armor text.
 
 What it does not do: judge the data. Dropping records is filters.py's job,
 and rule checks are validate.py's. A record that does not have the
@@ -44,6 +46,10 @@ from pipeline.model import (
 )
 
 WEAPONS_PREFIX = "weapons/"
+
+FULL_SET_MARKER = "(Full Armor Set)"
+"""Ends the English description of every piece of a series the game equips
+only whole (Akuma α at pin 15ab3828; es-419: "(Set de armadura completo)")."""
 
 
 class ParseError(ValueError):
@@ -113,6 +119,7 @@ def parse_armor(records: list) -> tuple[ArmorSeries, ...]:
                     res=tuple(int(piece["resistances"][r]) for r in RESISTANCES),
                     slots=tuple(int(s) for s in piece["slots"]),
                     skills=skill_levels(piece["skills"]),
+                    full_set_marker=FULL_SET_MARKER in description_text(piece.get("descriptions"))["en"],
                 )
                 for piece in record["pieces"]
             )

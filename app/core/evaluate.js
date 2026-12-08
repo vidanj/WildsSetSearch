@@ -12,6 +12,8 @@
  *
  * What it checks and sums:
  *   - each armor id exists and sits in its own part;
+ *   - a full armor set (series fullSet: the game equips it only whole) is
+ *     either absent or has its piece in every part;
  *   - the talisman: a craftable charm id, or a user talisman whose skills
  *     are armor or weapon skills at valid levels and whose slots are valid;
  *   - the weapon's skills (weapon skills) and slots;
@@ -115,6 +117,8 @@ export function evaluateBuild(build, data, options = {}) {
   }
 
   // Armor.
+  /** @type {Map<string, number>} full armor set id -> parts holding its pieces */
+  const fullSetParts = new Map();
   for (const part of data.limits.parts) {
     const id = build.armor?.[part] ?? null;
     slotsBySource[part] = [];
@@ -133,6 +137,11 @@ export function evaluateBuild(build, data, options = {}) {
     defense.base += piece.defense.base;
     defense.max += piece.defense.max;
     piece.res.forEach((value, i) => (res[i] += value));
+    if (data.byId.series.get(piece.series)?.fullSet) fullSetParts.set(piece.series, (fullSetParts.get(piece.series) ?? 0) + 1);
+  }
+  // A full armor set is equipped whole: every part holds one of its pieces.
+  for (const [series, parts] of fullSetParts) {
+    if (parts !== data.limits.parts.length) problem("partial-full-set", `series ${series}`, `${parts} of ${data.limits.parts.length} pieces`);
   }
 
   // Talisman.
@@ -234,6 +243,7 @@ export const EVALUATION_CODES = Object.freeze([
   "bad-slots",
   "unknown-armor",
   "wrong-part",
+  "partial-full-set",
   "unknown-charm",
   "unknown-slot-source",
   "too-many-decorations",

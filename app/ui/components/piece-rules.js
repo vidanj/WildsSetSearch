@@ -10,7 +10,10 @@
  *   Any         the default
  *   Only these  the part may only use pieces marked this way (filters.include)
  *   Never       left out of every result (filters.exclude)
- * Rules apply to the form at once; "Done" closes the dialog.
+ * Rules apply to the form at once; "Done" closes the dialog. Pieces of a
+ * full armor set (series fullSet, Akuma α) say that they are used only
+ * with the whole set: the solver offers the set only when every piece of
+ * it passes the rules.
  *
  * Entry point: openPieceRules(ctx) -> void
  *
@@ -95,7 +98,13 @@ export function openPieceRules(ctx) {
             return h(
               "li",
               { class: "piece-row" },
-              h("span", { class: "piece-name" }, pieceName(p.id), h("span", { class: "meta" }, t("pieces.rarity", { rarity: p.rarity }))),
+              h(
+                "span",
+                { class: "piece-name" },
+                pieceName(p.id),
+                h("span", { class: "meta" }, t("pieces.rarity", { rarity: p.rarity })),
+                data.byId.series.get(p.series)?.fullSet ? h("span", { class: "meta" }, t("pieces.fullSet")) : null,
+              ),
               select,
             );
           })

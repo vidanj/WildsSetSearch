@@ -51,6 +51,7 @@ export const DATA_CODES = Object.freeze([
   "kind-mismatch",
   "bad-thresholds",
   "unknown-series",
+  "bad-full-set",
   "missing-name",
   "stray-name",
 ]);
@@ -183,8 +184,14 @@ export function validateData(core, namesByLocale) {
   };
 
   const seriesIds = new Set(core.series.map((s) => s.id));
+  /** @type {Map<string, string[]>} full armor set id -> the parts of its pieces */
+  const fullSets = new Map();
   for (const s of core.series) {
     if (!isInt(s.rarity, 1, 8)) error("bad-number", `series ${s.id}`, `rarity ${s.rarity}`);
+    if ("fullSet" in s) {
+      if (s.fullSet === true) fullSets.set(s.id, []);
+      else error("bad-full-set", `series ${s.id}`, `fullSet ${JSON.stringify(s.fullSet)}`);
+    }
   }
 
   for (const a of core.armor) {
@@ -201,6 +208,11 @@ export function validateData(core, namesByLocale) {
     if (!isInt(a.rarity, 1, 8)) error("bad-number", where, `rarity ${a.rarity}`);
     checkSlots(a.slots, where);
     checkSkillRefs(a.skills, where, ALLOWED_SKILL_KINDS.armor);
+    fullSets.get(a.series)?.push(String(a.part));
+  }
+  // A full armor set is equipped whole, so it needs exactly one piece per part.
+  for (const [id, parts] of fullSets) {
+    if ([...parts].sort().join() !== [...PARTS].sort().join()) error("bad-full-set", `series ${id}`, `parts ${[...parts].sort().join(",")}`);
   }
 
   for (const d of core.decorations) {

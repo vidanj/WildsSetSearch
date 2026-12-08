@@ -11,6 +11,10 @@ What it derives (DOCS/PLAN.md § Data formats, "Proposed core.json"):
     thresholds = pieces needed per level, taken from the series bonuses that
     name the skill (never hardcoded); disagreeing series are an error;
   - references by id: skills as [[skillId, level], ...] sorted by id;
+  - series fullSet: true when every piece carries the game's "(Full Armor
+    Set)" marker (the series is equipped only whole); the key is left out
+    otherwise; a marker on some pieces but not all is an error
+    (mixed-full-set);
   - weapons that share a type and English name and are identical in every
     search field (rarity, slots, skills, series) become one entry (their
     game ids are kept in gameIds; if their translated names disagree, the
@@ -107,7 +111,13 @@ def derive(source: Source, overrides: Overrides) -> Output:
     armor_names = {locale: {} for locale in LOCALES}
     for s in source.series:
         series_id = slugify(s.name["en"])
-        series_out.append({"id": series_id, "gameId": s.game_id, "rarity": s.rarity})
+        record = {"id": series_id, "gameId": s.game_id, "rarity": s.rarity}
+        marked = [piece.full_set_marker for piece in s.pieces]
+        if marked and all(marked):
+            record["fullSet"] = True
+        elif any(marked):
+            issues.append(Issue(ERROR, "mixed-full-set", f"series {series_id}", f"{sum(marked)} of {len(marked)} pieces say (Full Armor Set)"))
+        series_out.append(record)
         _names(series_names, series_id, s.name)
         for piece in s.pieces:
             piece_id = slugify(piece.name["en"])

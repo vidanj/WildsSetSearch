@@ -17,13 +17,20 @@
  *      armor skills and over the requested weapon skills;
  *   4. talisman candidates by mode; keep only those that pass W(t), the
  *      weapon side (weapon-side.js);
- *   5. armor pools per part: rarity range, then exclude, then include;
+ *   5. armor pools per part: rarity range, then exclude, then include.
+ *      Pieces of a full armor set (series fullSet: the game equips it only
+ *      whole) leave the pools: they never join, dominate or get dominated
+ *      by single pieces;
  *   6. classes (dominance.js) for talismans (armor side only: the weapon
  *      side is already settled by W) and for each part, dropping strictly
  *      dominated candidates when flags.dominance is on;
  *   7. search order: parts with the fewest classes first;
  *   8. bound tables for bounds.js: per remaining-part suffix, the most
- *      points, +1s and slots the remaining parts can still add.
+ *      points, +1s and slots the remaining parts can still add (single
+ *      pieces only);
+ *   9. full armor sets: each one whose pieces all passed the filters
+ *      becomes one whole-armor candidate (one class per search position),
+ *      searched as its own branch (search.js) and never pruned.
  *
  * Entry point: prepare(data, request, flags) -> {problem: Problem | null, issues}
  *
@@ -77,6 +84,7 @@ import { weaponSide } from "./weapon-side.js";
  * @property {number[]} basePlus  the weapon's Gogma +1s (only when the option is on)
  * @property {TalismanClass[]} talismans
  * @property {{part: Part, classes: PieceClass[]}[]} parts  in search order
+ * @property {{series: string, classes: PieceClass[]}[]} fullSets  whole-armor candidates; classes per search position, one piece each
  * @property {Part[]} dataParts  the data's part order (for result keys)
  * @property {{pts: number[][], plus: number[][], plusTotal: number[], slotsGE: number[][]}} suffix  index = search position
  * @property {number[]} decoBoundP  index k: most points one decoration of size >= k gives to skills that need size >= k
@@ -188,8 +196,16 @@ export function prepare(data, rawRequest, flagsIn = {}) {
     flags,
   ).map(({ key, members }) => ({ ...key, members }));
 
-  // 5 + 6b. Armor pools and classes per part.
+  // 5 + 6b. Armor pools and classes per part; full armor set pieces aside.
   const { filters } = request;
+  const pieceKey = (/** @type {import('../types.js').ArmorPiece} */ p) => ({
+    pts: cappedPts(p.skills),
+    plus: plusOf(p.skills),
+    slots: p.slots,
+    def: [p.defense.base, p.defense.max],
+  });
+  /** @type {Map<string, Map<Part, import('../types.js').ArmorPiece>>} full armor set id -> its pieces that passed the filters */
+  const fullSetPieces = new Map();
   let pieces = 0;
   const partsByData = data.limits.parts.map((part) => {
     const include = filters.include[part];
@@ -201,11 +217,13 @@ export function prepare(data, rawRequest, flagsIn = {}) {
         (!include || include.includes(p.id)),
     );
     pieces += pool.length;
-    const classes = toClasses(
-      pool,
-      (p) => ({ pts: cappedPts(p.skills), plus: plusOf(p.skills), slots: p.slots, def: [p.defense.base, p.defense.max] }),
-      flags,
-    ).map(({ key, members }) => ({ ...key, members: members.map((p) => p.id) }));
+    const single = [];
+    for (const p of pool) {
+      if (!data.byId.series.get(p.series)?.fullSet) single.push(p);
+      else if (fullSetPieces.has(p.series)) fullSetPieces.get(p.series)?.set(part, p);
+      else fullSetPieces.set(p.series, new Map([[part, p]]));
+    }
+    const classes = toClasses(single, pieceKey, flags).map(({ key, members }) => ({ ...key, members: members.map((p) => p.id) }));
     return { part, classes };
   });
 
@@ -230,6 +248,18 @@ export function prepare(data, rawRequest, flagsIn = {}) {
     suffix.plusTotal[pos] = suffix.plusTotal[pos + 1] + best((c) => c.plus.reduce((a, b) => a + b, 0));
     suffix.slotsGE[pos] = suffix.slotsGE[pos + 1].map((value, k) => (k === 0 ? 0 : value + best((c) => slotsAtLeast(c.slots, k))));
   }
+  // 9. Full armor sets with every piece still allowed (sorted by id).
+  const fullSets = [...fullSetPieces.entries()]
+    .filter(([, byPart]) => parts.every(({ part }) => byPart.has(part)))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([series, byPart]) => ({
+      series,
+      classes: parts.map(({ part }) => {
+        const p = /** @type {import('../types.js').ArmorPiece} */ (byPart.get(part));
+        return { ...pieceKey(p), members: [p.id] };
+      }),
+    }));
+
   const decoBoundP = new Array(K + 1).fill(0);
   for (let k = 1; k <= K; k += 1) {
     for (const d of armorDecos) {
@@ -251,6 +281,7 @@ export function prepare(data, rawRequest, flagsIn = {}) {
     basePlus,
     talismans,
     parts,
+    fullSets,
     dataParts: [...data.limits.parts],
     suffix,
     decoBoundP,
@@ -258,7 +289,7 @@ export function prepare(data, rawRequest, flagsIn = {}) {
       talismansBefore,
       talismansAfterWeapon: passing.length,
       pieces,
-      pieceClasses: parts.reduce((sum, p) => sum + p.classes.length, 0),
+      pieceClasses: parts.reduce((sum, p) => sum + p.classes.length, 0) + fullSets.length * parts.length,
     },
   };
   return { problem, request, issues };

@@ -31,6 +31,16 @@ FIXTURE_DIR = pathlib.Path(__file__).resolve().parent / "fixtures" / "mhdb_data"
 PARTS = {"head", "chest", "arms", "waist", "legs"}
 RESISTANCES = ["fire", "water", "thunder", "ice", "dragon"]
 SKILL_KINDS = {"armor", "weapon", "set", "group"}
+FULL_SET_MARKER = "(Full Armor Set)"
+
+
+def _full_set_marked(piece) -> bool:
+    return FULL_SET_MARKER in ((piece.get("descriptions") or {}).get("en") or "")
+
+
+def full_armor_sets(data) -> list[str]:
+    """English names of the series whose pieces say "(Full Armor Set)"."""
+    return sorted(s["names"]["en"] for s in data["Armor.json"] if any(_full_set_marked(p) for p in s.get("pieces", [])))
 
 
 def load_fixtures() -> dict:
@@ -131,6 +141,12 @@ def check_armor(data) -> list[str]:
         kinds = [p.get("kind") for p in series.get("pieces", [])]
         if len(kinds) != len(set(kinds)) or not set(kinds) <= PARTS:
             problems.append(f"{where}: piece kinds {kinds}")
+        # "(Full Armor Set)": the series is equipped only whole, so every piece says it and every part has one.
+        marked = [_full_set_marked(p) for p in series.get("pieces", [])]
+        if any(marked) and not all(marked):
+            problems.append(f"{where}: {sum(marked)} of {len(marked)} pieces say {FULL_SET_MARKER}")
+        if any(marked) and set(kinds) != PARTS:
+            problems.append(f"{where}: a full armor set with piece kinds {kinds}")
         for piece in series.get("pieces", []):
             pw = f"{where} / {piece['names'].get('en', '?')!r}"
             _named(piece, pw, problems)
@@ -262,6 +278,7 @@ class TestFixtureFormat(FormatContract, unittest.TestCase):
         bow_names = [w["names"]["en"] for w in self.data["weapons/Bow.json"]]
         self.assertEqual(len(bow_names), 3, "a same-name weapon trio")
         self.assertIn("weapons/HuntingHornSongs.json", self.data, "a non-weapon file to skip")
+        self.assertEqual(full_armor_sets(self.data), ["Akuma α"], "a full armor set (equipped only whole)")
 
 
 class TestFullCacheFormat(FormatContract, unittest.TestCase):
@@ -275,6 +292,9 @@ class TestFullCacheFormat(FormatContract, unittest.TestCase):
         kinds = collections.Counter(s["kind"] for s in self.data["Skill.json"])
         self.assertEqual(dict(kinds), {"armor": 71, "weapon": 66, "set": 25, "group": 17})
         self.assertEqual(len(self.data["Accessory.json"]), 361)
+
+    def test_only_akuma_is_a_full_armor_set(self):
+        self.assertEqual(full_armor_sets(self.data), ["Akuma α"])
 
 
 if __name__ == "__main__":

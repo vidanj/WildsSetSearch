@@ -48,6 +48,7 @@ SELECTION = {
         "Kunafa α",  # 4 pieces
         "Skull Mask α",  # single-piece series
         "Arkveld γ",  # 1.041 content, Greek letter
+        "Akuma α",  # "(Full Armor Set)": equipped only whole; crafting inputs on the head only
         "Fluffy Tail",  # zero pieces (cosmetic): must be filtered out
     ],
     "Accessory.json": [

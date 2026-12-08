@@ -9,6 +9,8 @@
  *   validCore()          a fresh core.json-shaped object (safe to mutate)
  *   validNames(core)     matching names documents for en and es-419
  *   tinyData()           loadData(validCore(), validNames()) -> GameData
+ *   withFullSet(core)    adds the "demon-set" full armor set (DEMON pieces)
+ *   fullSetData()        tinyData() plus the demon set
  *
  * Design: DOCS/IMPLEMENTATION.md M2a (tests).
  */
@@ -79,5 +81,44 @@ export function tinyData() {
   const core = validCore();
   const { data, issues } = loadData(core, validNames(core));
   if (!data) throw new Error(`tiny dataset is invalid: ${JSON.stringify(issues)}`);
+  return data;
+}
+
+/** The demon set's piece ids, in part order. */
+export const DEMON = ["demon-head", "demon-chest", "demon-arms", "demon-waist", "demon-legs"];
+
+/**
+ * Adds "demon-set", a full armor set (fullSet: equipped only whole, like
+ * Akuma α): one rarity-6 piece per part, each with crew +1 (5 pieces -> crew
+ * level 1), slots [3, 2, 1] and defense 30/40; demon-head also gives attack
+ * 1 and demon-arms guard 1. Strong on purpose: for crew, guard and attack,
+ * each demon piece is at least as good as the tiny set's piece in its part
+ * (cap, cuffs and belt carry crew), so a solver that let demon pieces
+ * dominate single pieces would lose the tiny set's answers.
+ * @param {ReturnType<typeof validCore>} core  changed in place
+ */
+export function withFullSet(core = validCore()) {
+  /** @type {any} */ (core.series).push({ id: "demon-set", gameId: 12, rarity: 6, fullSet: true });
+  const extra = { head: [["attack", 1]], chest: [], arms: [["guard", 1]], waist: [], legs: [] };
+  core.limits.parts.forEach((part, i) => {
+    /** @type {any} */ (core.armor).push({
+      id: DEMON[i],
+      series: "demon-set",
+      part,
+      rarity: 6,
+      def: [30, 40],
+      res: [0, 0, 0, 0, 0],
+      slots: [3, 2, 1],
+      skills: [...(/** @type {Record<string, [string, number][]>} */ (extra))[part], ["crew", 1]].sort(([a], [b]) => (a < b ? -1 : 1)),
+    });
+  });
+  return core;
+}
+
+/** tinyData() plus the demon full armor set (withFullSet). */
+export function fullSetData() {
+  const core = withFullSet(validCore());
+  const { data, issues } = loadData(/** @type {any} */ (core), validNames(core));
+  if (!data) throw new Error(`full-set dataset is invalid: ${JSON.stringify(issues)}`);
   return data;
 }

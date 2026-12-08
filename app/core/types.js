@@ -38,7 +38,7 @@
  * @property {string} gameVersion
  * @property {Limits} limits
  * @property {{id: string, gameId: number, kind: SkillKind, max: number, thresholds?: number[]}[]} skills
- * @property {{id: string, gameId: number, rarity: number}[]} series
+ * @property {{id: string, gameId: number, rarity: number, fullSet?: boolean}[]} series  fullSet (only ever true): equipped only whole
  * @property {{id: string, series: string, part: Part, rarity: number, def: [number, number], res: number[], slots: number[], skills: SkillRef[]}[]} armor
  * @property {{id: string, gameId: number, kind: DecorationKind, size: number, rarity: number, skills: SkillRef[]}[]} decorations
  * @property {{id: string, gameId: number, rank: number, rarity: number, skills: SkillRef[], armorSlots: number[], weaponSlots: number[]}[]} charms
@@ -90,6 +90,16 @@
  */
 
 /**
+ * An armor series. A full armor set (`fullSet`, from the game's "(Full Armor
+ * Set)" text) is equipped only whole: a build that uses one of its pieces
+ * uses its piece in every part. It has exactly one piece per part.
+ * @typedef {object} Series
+ * @property {string} id
+ * @property {number} rarity
+ * @property {boolean} fullSet
+ */
+
+/**
  * @typedef {object} Decoration
  * @property {string} id
  * @property {number} index
@@ -132,8 +142,8 @@
  * @property {readonly Decoration[]} decorations
  * @property {readonly Charm[]} charms
  * @property {readonly Weapon[]} weapons
- * @property {readonly {id: string, rarity: number}[]} series
- * @property {{skills: Map<string, Skill>, armor: Map<string, ArmorPiece>, decorations: Map<string, Decoration>, charms: Map<string, Charm>, weapons: Map<string, Weapon>, series: Map<string, {id: string, rarity: number}>}} byId
+ * @property {readonly Series[]} series
+ * @property {{skills: Map<string, Skill>, armor: Map<string, ArmorPiece>, decorations: Map<string, Decoration>, charms: Map<string, Charm>, weapons: Map<string, Weapon>, series: Map<string, Series>}} byId
  * @property {Record<Part, readonly ArmorPiece[]>} armorByPart
  * @property {Record<DecorationKind, readonly Decoration[]>} decorationsByKind
  * @property {Record<string, NamesDoc>} names  by locale (only the locales that were loaded)
@@ -177,7 +187,8 @@
  * counts; "none" -> no decorations.
  * Every armor part gets a piece (no empty parts). Filters apply first:
  * rarity range, then `exclude`; a part listed in `include` may only use
- * those pieces.
+ * those pieces. A full armor set (Series.fullSet) is used only whole, so
+ * it is offered only when all its pieces pass the filters.
  *
  * @typedef {object} SearchRequest
  * @property {Record<string, number>} skills  wanted level per skill id (any kind)

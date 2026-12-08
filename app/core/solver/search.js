@@ -16,12 +16,17 @@
  * builds. A branch (shard.js) fixes the talisman class and optionally the
  * first one or two part choices, so the work can be split across workers.
  *
+ * A full armor set (Problem.fullSets: the game equips it only whole) is
+ * never mixed with single pieces. Its branch names it (`fullSet`): the
+ * talisman plus every piece of the set, one combination, checked at the
+ * leaf exactly like any complete set (no bounds: there is nothing to cut).
+ *
  * Entry point:
  *   search(problem, {branches, onResult, maxNodes})
  *     -> {nodes, exhausted, stopped}
- *   onResult({talisman, classes, plan}) may return false to stop the search
- *   (classes: one class index per search position; plan: the armor
- *   decoration FitPlan).
+ *   onResult({talisman, classes, plan, fullSet?}) may return false to stop
+ *   the search (classes: one class index per search position, or [] with
+ *   fullSet, the Problem.fullSets index; plan: the armor decoration FitPlan).
  *
  * Design: DOCS/PLAN.md §3.4-3.5, DOCS/IMPLEMENTATION.md M2 ("solver/search.js").
  */
@@ -36,22 +41,28 @@ import { createFitter } from "./decofit.js";
  * @typedef {object} Branch
  * @property {number} talisman  talisman class index
  * @property {number[]} prefix  class indexes for the first search positions
+ * @property {number} [fullSet]  a Problem.fullSets index: this whole set (prefix is then [])
  */
 
 /**
  * @typedef {object} ClassResult
  * @property {number} talisman
- * @property {number[]} classes  per search position
+ * @property {number[]} classes  per search position ([] for a full armor set)
  * @property {import('./decofit.js').FitPlan} plan  armor decorations
+ * @property {number} [fullSet]  a Problem.fullSets index, when the armor is that whole set
  */
 
 /**
- * Every talisman class as a branch with no prefix: the whole search.
+ * The whole search: per talisman class, a branch with no prefix (single
+ * pieces), then one branch per full armor set.
  * @param {Problem} problem
  * @returns {Branch[]}
  */
 export function allBranches(problem) {
-  return problem.talismans.map((_, talisman) => ({ talisman, prefix: [] }));
+  return problem.talismans.flatMap((_, talisman) => [
+    { talisman, prefix: [] },
+    ...problem.fullSets.map((_, fullSet) => ({ talisman, prefix: [], fullSet })),
+  ]);
 }
 
 /**
@@ -88,13 +99,16 @@ export function search(problem, options) {
     }
   };
 
-  const leaf = () => {
+  /** @param {number} [fullSet] */
+  const leaf = (fullSet) => {
     for (let g = 0; g < setSkills.length; g += 1) if (state.plus[g] < setSkills[g].need) return;
     const missing = armorSkills.map((skill, s) => skill.need - state.pts[s]);
     const slots = [];
     for (let size = 1; size <= K; size += 1) for (let n = 0; n < counts[size]; n += 1) slots.push(size);
     const plan = fitter.fit(missing, slots);
-    if (plan && options.onResult({ talisman, classes: [...chosen], plan }) === false) stopped = true;
+    if (!plan) return;
+    const result = fullSet === undefined ? { talisman, classes: [...chosen], plan } : { talisman, classes: [], plan, fullSet };
+    if (options.onResult(result) === false) stopped = true;
   };
 
   /** @param {number} pos */
@@ -130,6 +144,18 @@ export function search(problem, options) {
     counts.fill(0);
     chosen.fill(-1);
     apply(t, 1);
+    if (branch.fullSet !== undefined) {
+      // One combination: the talisman and every piece of this full armor set.
+      nodes += 1;
+      if (nodes > maxNodes) {
+        exhausted = true;
+        stopped = true;
+        break;
+      }
+      for (const c of problem.fullSets[branch.fullSet].classes) apply(c, 1);
+      leaf(branch.fullSet);
+      continue;
+    }
     let ok = !flags.bounds || withinBounds(problem, state, 0);
     for (let pos = 0; ok && pos < branch.prefix.length; pos += 1) {
       const c = branch.prefix[pos];

@@ -100,7 +100,7 @@ export function loadData(core, namesByLocale) {
     slots: [...w.slots],
     skills: copyRefs(w.skills),
   }));
-  const series = core.series.map((s) => ({ id: s.id, rarity: s.rarity }));
+  const series = core.series.map((s) => ({ id: s.id, rarity: s.rarity, fullSet: s.fullSet === true }));
 
   /** @type {Record<Part, import('./types.js').ArmorPiece[]>} */
   const armorByPart = { head: [], chest: [], arms: [], waist: [], legs: [] };

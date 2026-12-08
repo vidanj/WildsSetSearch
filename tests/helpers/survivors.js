@@ -5,7 +5,9 @@
  * Test helper. With dominance on, the solver's contract is
  *   results = F ∩ (T* × H* × C* × A* × W* × L*)
  * where F is the brute-force answer set and X* are the candidates that no
- * other candidate strictly dominates. This computes X* without
+ * other candidate strictly dominates. Pieces of a full armor set (series
+ * fullSet) are not candidates of their part: they are used only all
+ * together, are compared with nothing, and always survive. This computes X* without
  * app/core/solver/dominance.js, from the definition:
  *   key = points per requested armor skill (capped at the requested level),
  *         +1s per requested set/group skill (capped at the pieces needed),
@@ -69,7 +71,9 @@ export function restrictToSurvivors(data, request, bruteKeys) {
         !request.filters.exclude.includes(p.id) &&
         (!include || include.includes(p.id)),
     );
-    const keep = survivorsOf(pool, (p) => ({
+    const fullSetPieces = pool.filter((p) => data.byId.series.get(p.series)?.fullSet);
+    for (const p of fullSetPieces) surviving.add(p.id);
+    const keep = survivorsOf(pool.filter((p) => !fullSetPieces.includes(p)), (p) => ({
       nums: [
         ...armorWanted.map(([id, level]) => Math.min(level, total(p.skills, id))),
         ...setWanted.map(([id, need]) => Math.min(need, total(p.skills, id))),
